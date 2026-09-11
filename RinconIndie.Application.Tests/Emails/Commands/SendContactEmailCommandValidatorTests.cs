@@ -1,6 +1,5 @@
 using FluentAssertions;
 using RinconIndie.Application.Emails.Commands.SendContactEmail;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Emails.Commands;
 

@@ -2,7 +2,6 @@ using FluentAssertions;
 using Moq;
 using RinconIndie.Application.Common.Interfaces;
 using RinconIndie.Application.Emails.Commands.NotifyUser;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Emails.Commands;
 

@@ -2,7 +2,6 @@ using FluentAssertions;
 using Moq;
 using RinconIndie.Application.Comments.Queries.GetCommentCount;
 using RinconIndie.Application.Common.Interfaces;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Comments.Queries;
 

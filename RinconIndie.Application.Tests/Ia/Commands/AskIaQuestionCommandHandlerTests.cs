@@ -3,7 +3,6 @@ using FluentAssertions;
 using Moq;
 using RinconIndie.Application.Common.Interfaces;
 using RinconIndie.Application.Ia.Commands.AskIaQuestion;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Ia.Commands;
 

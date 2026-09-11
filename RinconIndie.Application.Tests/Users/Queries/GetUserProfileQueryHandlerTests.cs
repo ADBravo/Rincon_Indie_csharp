@@ -4,7 +4,6 @@ using Moq;
 using RinconIndie.Application.Common.Interfaces;
 using RinconIndie.Application.Users.Queries.GetUserProfile;
 using RinconIndie.Domain.Users;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Users.Queries;
 

@@ -3,7 +3,6 @@ using Moq;
 using RinconIndie.Application.Common.Interfaces;
 using RinconIndie.Application.Visits.Commands.IncrementVisit;
 using RinconIndie.Domain.Visits;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Visits.Commands;
 

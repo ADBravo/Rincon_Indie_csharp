@@ -1,6 +1,5 @@
 using FluentAssertions;
 using RinconIndie.Application.Emails.Commands.NotifyUser;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Emails.Commands;
 

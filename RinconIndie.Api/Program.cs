@@ -2,7 +2,6 @@ using RinconIndie.Api.Endpoints;
 using RinconIndie.Api.Extensions;
 using RinconIndie.Application;
 using RinconIndie.Infrastructure;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);

@@ -3,7 +3,6 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using FluentAssertions;
 using RinconIndie.Api.IntegrationTests.TestInfrastructure;
-using Xunit;
 
 namespace RinconIndie.Api.IntegrationTests.Endpoints;
 

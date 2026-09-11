@@ -7,7 +7,6 @@ using RinconIndie.Application.Users.Queries.GetUserCount;
 using RinconIndie.Application.Users.Queries.GetUserProfile;
 using ErrorOr;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace RinconIndie.Api.Endpoints;

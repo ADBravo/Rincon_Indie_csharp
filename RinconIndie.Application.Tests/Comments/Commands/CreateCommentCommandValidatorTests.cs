@@ -1,6 +1,5 @@
 using FluentAssertions;
 using RinconIndie.Application.Comments.Commands.CreateComment;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Comments.Commands;
 

@@ -4,7 +4,6 @@ using RinconIndie.Application.Comments.Queries.GetAllComments;
 using RinconIndie.Application.Common.Interfaces;
 using RinconIndie.Domain.Comments;
 using RinconIndie.Domain.Users;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Comments.Queries;
 

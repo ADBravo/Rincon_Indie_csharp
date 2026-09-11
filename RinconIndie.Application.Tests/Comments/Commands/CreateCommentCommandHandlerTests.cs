@@ -5,7 +5,6 @@ using RinconIndie.Application.Comments.Commands.CreateComment;
 using RinconIndie.Application.Common.Interfaces;
 using RinconIndie.Domain.Comments;
 using RinconIndie.Domain.Users;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Comments.Commands;
 

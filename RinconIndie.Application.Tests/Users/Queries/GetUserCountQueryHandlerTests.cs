@@ -2,7 +2,6 @@ using FluentAssertions;
 using Moq;
 using RinconIndie.Application.Common.Interfaces;
 using RinconIndie.Application.Users.Queries.GetUserCount;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Users.Queries;
 

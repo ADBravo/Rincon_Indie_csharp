@@ -3,7 +3,6 @@ using System.Text;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using RinconIndie.Infrastructure.Ia;
-using Xunit;
 
 namespace RinconIndie.Infrastructure.Tests.Ia;
 

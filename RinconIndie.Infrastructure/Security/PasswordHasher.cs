@@ -1,5 +1,4 @@
 using RinconIndie.Application.Common.Interfaces;
-using BCrypt.Net;
 
 namespace RinconIndie.Infrastructure.Security;
 

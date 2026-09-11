@@ -3,7 +3,6 @@ using Moq;
 using RinconIndie.Application.Common.Interfaces;
 using RinconIndie.Application.Users.Commands.RegisterUser;
 using RinconIndie.Domain.Users;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Users.Commands;
 

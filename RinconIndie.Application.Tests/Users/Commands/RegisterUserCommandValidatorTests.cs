@@ -1,6 +1,5 @@
 using FluentAssertions;
 using RinconIndie.Application.Users.Commands.RegisterUser;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Users.Commands;
 

@@ -1,6 +1,5 @@
 using FluentAssertions;
 using RinconIndie.Application.Ia.Commands.AskIaQuestion;
-using Xunit;
 
 namespace RinconIndie.Application.Tests.Ia.Commands;
 
