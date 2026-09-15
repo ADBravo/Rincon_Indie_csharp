@@ -20,6 +20,9 @@ dotnet restore
 # Ejecutar todos los tests de integración
 dotnet test RinconIndie.Api.IntegrationTests
 
+# Ejecutar SOLO los Smoke Tests (útil como primer paso en CI/CD)
+dotnet test --filter Category=Smoke
+
 # Ejecutar tests de un módulo específico (ej: solo Users)
 dotnet test RinconIndie.Api.IntegrationTests --filter "FullyQualifiedName~UserEndpoints"
 
@@ -35,6 +38,7 @@ dotnet test RinconIndie.Api.IntegrationTests --verbosity normal
 RinconIndie.Api.IntegrationTests/
 ├── TestInfrastructure/
 │   ├── CustomWebApplicationFactory.cs    ← Factory que levanta el API con Fakes
+│   ├── TestAuthHelper.cs                 ← Helper register → login → token para tests autenticados
 │   └── Fakes/
 │       ├── FakeUserRepository.cs         ← Repositorio de usuarios en memoria
 │       ├── FakeCommentRepository.cs      ← Repositorio de comentarios en memoria
@@ -47,10 +51,11 @@ RinconIndie.Api.IntegrationTests/
     ├── CommentEndpointsTests.cs          ← Tests de /api/comment/*
     ├── VisitEndpointsTests.cs            ← Tests de /api/visit/*
     ├── EmailEndpointsTests.cs            ← Tests de /api/email/*
-    └── IaEndpointsTests.cs               ← Tests de /api/ia/*
+    ├── IaEndpointsTests.cs               ← Tests de /api/ia/*
+    └── SmokeTests.cs                     ← Pruebas de humo ([Trait("Category", "Smoke")])
 ```
 
-**Total: 12 archivos** (6 infraestructura + 5 tests de endpoints)
+**Total: 14 archivos** (7 infraestructura + 5 tests de endpoints + 1 smoke)
 
 ---
 
@@ -231,6 +236,47 @@ No hacen nada — solo registran que fueron llamados (para poder hacer asserts).
 
 ---
 
+## 🚨 Smoke Tests — la primera línea de defensa
+
+Los **Smoke Tests** (`Endpoints/SmokeTests.cs`) son pruebas pocas, rápidas y superficiales a propósito: verifican que lo fundamental del API está **correctamente ensamblado**. Si algo de esto falla, no tiene sentido ejecutar el resto de la suite — algo está roto de raíz.
+
+```bash
+# Ejecutarlos solos (ideal como primer paso en un pipeline de CI/CD)
+dotnet test --filter Category=Smoke
+
+# Ejecutar toda la suite
+dotnet test
+```
+
+Están marcados con `[Trait("Category", "Smoke")]` a nivel de clase, así que el filtro los selecciona sin tocar el resto de los tests.
+
+### Qué cubren
+
+| Test | Qué valida |
+|------|-----------|
+| `Health_ShouldReturn200AndConfirmDataLayerResponds` | `GET /health` → la app arrancó **y** la capa de datos responde |
+| `Root_ShouldReturn404` | `GET /` → documenta el comportamiento real (el API no define ruta raíz) |
+| `VisitCount_ShouldRespond200` | Routing anónimo + capa de datos (`GET /api/visit/count`) |
+| `UserCount_WithRealAuthFlow_ShouldRespond200` | Flujo completo **register → login → token → endpoint** (`GET /api/user/count`) |
+| `CommentCount_WithRealAuthFlow_ShouldRespond200` | Autenticación + autorización en Comment (`GET /api/comment/count`) |
+| `IaAnswer_WithoutToken_ShouldReturn401` | `POST /api/ia/answer` protegido: routing + auth sin llamar a IA |
+| `EmailSend_WithInvalidPayload_ShouldReturn400` | Validación de `POST /api/email/send` rechaza antes de invocar el servicio de correo |
+
+### Decisiones arquitectónicas
+
+- **`GET /health` no toca Firestore directamente.** Reutiliza `GetUserCountQuery`, que pasa por `IUserRepository`: en Testing responde el `FakeUserRepository`, en producción el `VisitRepository`/`UserRepository` real contra Firestore. Así el smoke test comprueba que la app puede comunicarse con su capa de datos sin introducir dependencias externas. (Si el query falla, `/health` responde 503.)
+- **No se agregó endpoint raíz.** `GET /` no existe en el API y no se añadió solo para que un checklist pasara; el smoke test valida el comportamiento real (404).
+- **Email e Ia nunca se invocan con éxito.** El módulo Email no requiere autenticación, así que el smoke test usa un payload inválido (el validador devuelve 400 antes de llegar al servicio). Para Ia se verifica el 401 sin token: comprueba routing + autenticación sin generar costes de IA.
+
+### Qué NO hacen los Smoke Tests
+
+- ❌ No dependen de Firestore real — usan los Fakes de `CustomWebApplicationFactory`.
+- ❌ No envían correos reales — no ejecutan llamadas exitosas a `/api/email/*`.
+- ❌ No realizan llamadas reales a proveedores de IA — solo comprueban el 401 sin token.
+- ❌ No hacen bypass de seguridad — la autenticación usa el flujo real del API vía `TestAuthHelper` (register → login → token).
+
+---
+
 ## 🔍 Anatomía de un test de integración
 
 ```csharp
@@ -330,7 +376,7 @@ Esto permite ejecutar muchos tests rápidamente sin que el Rate Limiting bloquee
 
 ## 🔄 Patrón: Register + Login para tests autenticados
 
-Muchos tests necesitan un token JWT. El patrón habitual es registrar un usuario y hacer login:
+Muchos tests necesitan un token JWT. El helper compartido `TestAuthHelper.RegisterAndLoginAsync` encapsula el patrón registrar un usuario y hacer login (los tests más antiguos tienen su propia copia privada con el mismo comportamiento):
 
 ```csharp
 private async Task<string> RegisterAndLoginAsync(string email)

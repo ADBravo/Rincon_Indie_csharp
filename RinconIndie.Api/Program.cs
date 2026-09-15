@@ -41,6 +41,7 @@ app.UseAuthorization();
 
 IEndpointModule[] endpointModules =
 [
+    new HealthEndpointModule(),
     new VisitEndpointModule(),
     new UserEndpointModule(),
     new CommentEndpointModule(),
