@@ -123,7 +123,7 @@ El repositorio incluye proyectos adicionales para testing y mantenimiento:
 
 | Proyecto                            | Propósito                                                        | Documentación |
 | ----------------------------------- | ---------------------------------------------------------------- | ------------- |
-| `RinconIndie.Api.IntegrationTests`  | Tests de integración del API (endpoints completos)               | [TESTING_API_INTEGRACION.md](RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md) |
+| `RinconIndie.Api.IntegrationTests`  | Smoke, Acceptance y tests de integración del API                 | [TESTING_API_INTEGRACION.md](RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md) · [ACCEPTANCE_TESTS.md](RinconIndie.Api.IntegrationTests/ACCEPTANCE_TESTS.md) |
 | `RinconIndie.Application.Tests`     | Tests unitarios de la capa Application (handlers, validadores)  | [TESTING_APPLICATION.md](RinconIndie.Application.Tests/TESTING_APPLICATION.md) |
 | `RinconIndie.Infrastructure.Tests`  | Tests unitarios de la capa Infrastructure (servicios externos)  | [TESTING_INFRASTRUCTURE.md](RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md) |
 | `RinconIndie.Scripts`               | Scripts de consola: seed de datos, limpieza, JWT secret, visitas| [SCRIPTS.md](RinconIndie.Scripts/SCRIPTS.md) |
@@ -138,7 +138,7 @@ RinconIndie.Domain/                      →  Entidades (Visit, User, Comment)
 RinconIndie.Application/                 →  Commands/Queries + Handlers + Validators + Interfaces
 RinconIndie.Infrastructure/              →  Firestore, JWT, Email, IA, Storage, BCrypt
 RinconIndie.Api/                         →  Minimal APIs + Program.cs + OpenAPI
-RinconIndie.Api.IntegrationTests/        →  Tests de integración
+RinconIndie.Api.IntegrationTests/        →  Tests (Smoke, Acceptance, integración)
 RinconIndie.Application.Tests/           →  Tests unitarios de Application
 RinconIndie.Infrastructure.Tests/        →  Tests unitarios de Infrastructure
 RinconIndie.Scripts/                     →  Scripts de consola (seed, clear, etc.)
@@ -151,5 +151,6 @@ RinconIndie.Scripts/                     →  Scripts de consola (seed, clear, e
 | **API** | `RinconIndie.Api/README.md` | Documentación de todos los endpoints, cómo correr el proyecto, códigos de error |
 | **Scripts** | `RinconIndie.Scripts/SCRIPTS.md` | Cómo ejecutar los scripts de consola (seed, clear, JWT, visitas) |
 | **Tests Application** | `RinconIndie.Application.Tests/TESTING_APPLICATION.md` | Unit tests de la capa Application (handlers, validadores) |
-| **Tests Infrastructure** | `RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md` | Unit tests de la capa Infrastructure (servicio Gemini) |
-| **Tests API** | `RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md` | Tests de integración del API (endpoints completos) |
+| **Tests Infrastructure** | `RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md` | Unit tests de la capa Infrastructure (servicio Gemini, anti prompt injection) |
+| **Tests API** | `RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md` | Tests de integración + Smoke Tests del API |
+| **Tests Acceptance** | `RinconIndie.Api.IntegrationTests/ACCEPTANCE_TESTS.md` | Historias de usuario automatizadas (criterios + código) |

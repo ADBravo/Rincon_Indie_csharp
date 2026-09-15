@@ -64,6 +64,29 @@ dotnet watch run --project RinconIndie.Api --launch-profile https
 
 ---
 
+## 📁 Ruta de Salud (`/health`)
+
+### ❤️ Health check
+
+| Método | Endpoint  |
+| ------ | --------- |
+| GET    | `/health` |
+
+**📥 Response** `200 OK`
+
+```json
+{
+  "status": "Healthy",
+  "database": "Responsive",
+  "totalUsers": 15200
+}
+```
+
+📎 Comprueba que la API arrancó **y** que la capa de datos realmente responde: ejecuta una consulta real a través del repositorio de usuarios (en producción, contra Firestore).
+⚠️ `503 Service Unavailable` si la capa de datos no responde.
+
+---
+
 ## 📁 Rutas de Autenticación / Usuario (`/api/user`)
 
 ### 📝 Registrar nuevo usuario
@@ -335,7 +358,7 @@ dotnet watch run --project RinconIndie.Api --launch-profile https
 }
 ```
 
-📎 Es un contador único (`id = 1` fijo), no autoincremental a nivel de fila.
+📎 Es un contador global único (documento fijo `counter` dentro de la colección `visits`), no una fila autoincremental.
 
 ---
 

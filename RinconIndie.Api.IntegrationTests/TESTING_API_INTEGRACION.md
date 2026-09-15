@@ -46,16 +46,21 @@ RinconIndie.Api.IntegrationTests/
 │       ├── FakeEmailService.cs           ← Servicio de email que no envía nada
 │       ├── FakeIaService.cs              ← Servicio de IA que retorna respuestas fijas
 │       └── FakeFileStorageService.cs     ← Servicio de archivos que no guarda nada
-└── Endpoints/
-    ├── UserEndpointsTests.cs             ← Tests de /api/user/*
-    ├── CommentEndpointsTests.cs          ← Tests de /api/comment/*
-    ├── VisitEndpointsTests.cs            ← Tests de /api/visit/*
-    ├── EmailEndpointsTests.cs            ← Tests de /api/email/*
-    ├── IaEndpointsTests.cs               ← Tests de /api/ia/*
-    └── SmokeTests.cs                     ← Pruebas de humo ([Trait("Category", "Smoke")])
+├── Endpoints/
+│   ├── UserEndpointsTests.cs             ← Tests de /api/user/*
+│   ├── CommentEndpointsTests.cs          ← Tests de /api/comment/*
+│   ├── VisitEndpointsTests.cs            ← Tests de /api/visit/*
+│   ├── EmailEndpointsTests.cs            ← Tests de /api/email/*
+│   ├── IaEndpointsTests.cs               ← Tests de /api/ia/*
+│   └── SmokeTests.cs                     ← Pruebas de humo ([Trait("Category", "Smoke")])
+└── Acceptance/
+    ├── UserAcceptanceTests.cs            ← Historia: registro → login → perfil
+    ├── CommentAcceptanceTests.cs         ← Historias: comentario público + comentario con imagen
+    ├── IaAcceptanceTests.cs              ← Historia: recomendación de IA
+    └── EmailAcceptanceTests.cs           ← Historia: formulario de contacto
 ```
 
-**Total: 14 archivos** (7 infraestructura + 5 tests de endpoints + 1 smoke)
+**Total: 17 archivos de código** (7 infraestructura + 6 tests de endpoints/smoke + 4 acceptance). Las historias de usuario están documentadas en [ACCEPTANCE_TESTS.md](ACCEPTANCE_TESTS.md).
 
 ---
 
@@ -202,7 +207,7 @@ No hacen nada — solo registran que fueron llamados (para poder hacer asserts).
 | `GetCount_WithoutToken_ShouldReturn401` | Sin token → 401 |
 | `GetCount_WithValidToken_ShouldReturn200` | Con token → 200 con total |
 
-### 💬 CommentEndpointsTests (5 tests)
+### 💬 CommentEndpointsTests (6 tests)
 
 | Test | Qué valida |
 |------|-----------|
@@ -220,19 +225,22 @@ No hacen nada — solo registran que fueron llamados (para poder hacer asserts).
 | `Increment_ShouldReturnNewCount` | Incrementar → count + 1 |
 | `GetCount_ShouldReturnCurrentCount` | Consultar → retorna count |
 
-### 📧 EmailEndpointsTests (2 tests)
+### 📧 EmailEndpointsTests (4 tests)
 
 | Test | Qué valida |
 |------|-----------|
 | `Send_WithValidData_ShouldReturn200` | Envío válido → 200 |
-| `Notify_WithValidData_ShouldReturn200` | Notificación válida → 200 |
+| `Send_WithMissingFields_ShouldReturn400` | Campos faltantes → 400 |
+| `Notify_WithValidEmail_ShouldReturn200` | Notificación válida → 200 |
+| `Notify_WithInvalidEmail_ShouldReturn400` | Email inválido → 400 |
 
-### 🤖 IaEndpointsTests (2 tests)
+### 🤖 IaEndpointsTests (3 tests)
 
 | Test | Qué valida |
 |------|-----------|
 | `Answer_WithoutToken_ShouldReturn401` | Sin token → 401 |
-| `Answer_WithToken_ShouldReturn200` | Con token → 200 con respuesta fake |
+| `Answer_WithValidQuery_ShouldReturn200WithResult` | Con token → 200 con respuesta fake |
+| `Answer_WithEmptyQuery_ShouldReturn400` | Query vacío → 400 |
 
 ---
 

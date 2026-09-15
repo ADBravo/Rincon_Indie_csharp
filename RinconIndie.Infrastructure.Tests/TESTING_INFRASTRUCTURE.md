@@ -29,12 +29,13 @@ dotnet test RinconIndie.Infrastructure.Tests --verbosity normal
 ```
 RinconIndie.Infrastructure.Tests/
 └── Ia/
-    └── GeminiIaServiceTests.cs   ← Tests del servicio de IA (Gemini)
+    ├── GeminiIaServiceTests.cs            ← Tests del servicio de IA (Gemini)
+    └── PromptInjectionAcceptanceTests.cs  ← Acceptance Test: protección anti prompt injection
 ```
 
-**Total: 1 archivo de test** (3 métodos de test)
+**Total: 2 archivos de test** (GeminiIaServiceTests: 3 métodos · PromptInjectionAcceptanceTests: 2 métodos, 11 casos)
 
-> 📌 Actualmente solo el servicio de Gemini tiene tests unitarios. Los demás servicios de Infrastructure (repositorios Firestore, Email, JWT, Storage) se testean indirectamente a través de los **tests de integración** del API.
+> 📌 Actualmente solo el servicio de Gemini tiene tests unitarios. Los demás servicios de Infrastructure (repositorios Firestore, Email, JWT, Storage) se testean indirectamente a través de los **tests de integración** del API. El archivo `PromptInjectionAcceptanceTests` lleva la marca `[Trait("Category", "Acceptance")]` y también corre con `dotnet test --filter Category=Acceptance`.
 
 ---
 
@@ -81,7 +82,7 @@ Cada servicio implementa una **interfaz** definida en Application:
 | `IJwtTokenGenerator`      | `JwtTokenGenerator`                    |
 | `IPasswordHasher`         | `PasswordHasher` (BCrypt)              |
 
-**¿Por qué solo testea Gemini?** Porque los repositorios Firestore y los servicios de email/JWT se testean mejor en integración (ver DOCUMENTACION_TESTING_API_INTEGRACION.md), ya que dependen de configuración y estado que es difícil de aislar en unit tests puros.
+**¿Por qué solo testea Gemini?** Porque los repositorios Firestore y los servicios de email/JWT se testean mejor en integración (ver [TESTING_API_INTEGRACION.md](../RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md)), ya que dependen de configuración y estado que es difícil de aislar en unit tests puros.
 
 ---
 
