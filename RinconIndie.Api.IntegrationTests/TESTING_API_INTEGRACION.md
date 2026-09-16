@@ -353,7 +353,7 @@ public class UserEndpointsTests : IClassFixture<CustomWebApplicationFactory>
 {
   "Jwt": {
     "Secret": "1f254e27c6aa1a4382445337e3f94c8c5a9cd0cf4667b0a606d8cc7a700c5600",
-    "ExpiresInMinutes": 60
+    "ExpiresInMinutes": 30
   }
 }
 ```
