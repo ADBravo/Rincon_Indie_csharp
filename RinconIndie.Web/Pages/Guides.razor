@@ -1,0 +1,270 @@
+@page "/guides"
+@attribute [Authorize]
+@using System.Globalization
+
+<PageTitle>Guías - El Rincon Indie</PageTitle>
+
+<div class="pt-20 min-h-screen bg-gray-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <FadeIn>
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold mb-4">Guías y Tutoriales</h1>
+                <p class="text-gray-400 text-lg mb-8">
+                    Walkthroughs detallados, tips y trucos para dominar tus juegos favoritos
+                </p>
+
+                @* Búsqueda y filtro *@
+                <div class="max-w-2xl mx-auto mb-8">
+                    <div class="relative mb-6">
+                        <Icon Name="Search" Class="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <input type="text"
+                               placeholder="Buscar guías por juego o título..."
+                               @bind="searchTerm"
+                               @bind:event="oninput"
+                               class="w-full pl-12 pr-4 py-3 bg-gray-800 rounded-lg border border-gray-700 focus:border-purple-500 focus:outline-none" />
+                    </div>
+
+                    <div class="flex flex-wrap gap-3 justify-center">
+                        @foreach (var difficulty in Difficulties)
+                        {
+                            <button @onclick="() => selectedDifficulty = difficulty.Id"
+                                    class="px-4 py-2 rounded-lg transition-colors @(selectedDifficulty == difficulty.Id ? "bg-purple-600 text-white" : "bg-gray-800 text-gray-400 hover:bg-gray-700")">
+                                @difficulty.Name
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </FadeIn>
+
+        @* Estadísticas *@
+        <FadeIn>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+                <div class="bg-gray-800 rounded-2xl p-6 text-center">
+                    <Icon Name="BookOpen" Class="h-8 w-8 text-purple-400 mx-auto mb-2" />
+                    <div class="text-2xl font-bold">@AllGuides.Length</div>
+                    <div class="text-gray-400 text-sm">Guías Disponibles</div>
+                </div>
+                <div class="bg-gray-800 rounded-2xl p-6 text-center">
+                    <Icon Name="Download" Class="h-8 w-8 text-blue-400 mx-auto mb-2" />
+                    <div class="text-2xl font-bold">182K</div>
+                    <div class="text-gray-400 text-sm">Descargas Totales</div>
+                </div>
+                <div class="bg-gray-800 rounded-2xl p-6 text-center">
+                    <Icon Name="Star" Class="h-8 w-8 text-yellow-400 mx-auto mb-2" />
+                    <div class="text-2xl font-bold">4.8</div>
+                    <div class="text-gray-400 text-sm">Rating Promedio</div>
+                </div>
+                <div class="bg-gray-800 rounded-2xl p-6 text-center">
+                    <Icon Name="Play" Class="h-8 w-8 text-green-400 mx-auto mb-2" />
+                    <div class="text-2xl font-bold">24/7</div>
+                    <div class="text-gray-400 text-sm">Actualizaciones</div>
+                </div>
+            </div>
+        </FadeIn>
+
+        @* Cuadrícula de guías *@
+        @{
+            var filtered = FilteredGuides;
+        }
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @for (var i = 0; i < filtered.Count; i++)
+            {
+                var guide = filtered[i];
+
+                <FadeIn @key="guide.Id" Delay="@(i * 100)">
+                    <div class="bg-gray-800 rounded-2xl overflow-hidden hover:transform hover:scale-105 transition-all duration-300 group">
+                        <div class="relative overflow-hidden">
+                            <img src="@guide.Image"
+                                 alt="@guide.Game"
+                                 class="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500" />
+                            <div class="absolute top-4 left-4">
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold @DifficultyColor(guide.Difficulty)">
+                                    @DifficultyLabel(guide.Difficulty)
+                                </span>
+                            </div>
+                            <div class="absolute top-4 right-4 bg-black/70 px-2 py-1 rounded text-sm">
+                                <Icon Name="Clock" Class="inline h-3 w-3 mr-1" />
+                                @guide.Duration
+                            </div>
+                            <div class="absolute bottom-4 right-4 bg-black/70 px-2 py-1 rounded text-sm">
+                                <Icon Name="Download" Class="inline h-3 w-3 mr-1" />
+                                @guide.Downloads
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-purple-400 text-sm font-semibold">@guide.Game</span>
+                                <div class="flex items-center text-yellow-400">
+                                    <Icon Name="Star" Class="h-4 w-4 fill-current mr-1" />
+                                    <span class="text-sm">@guide.Rating.ToString("0.0", CultureInfo.InvariantCulture)</span>
+                                </div>
+                            </div>
+                            <h3 class="text-lg font-bold mb-2 line-clamp-2">@guide.Title</h3>
+                            <p class="text-gray-400 text-sm mb-4 line-clamp-2">@guide.Description</p>
+
+                            <div class="flex flex-wrap gap-1 mb-4">
+                                @foreach (var tag in guide.Tags.Take(3))
+                                {
+                                    <span class="px-2 py-1 bg-gray-700 text-gray-300 text-xs rounded">@tag</span>
+                                }
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-500">Por @guide.Author</span>
+                                <a href="@guide.Url" target="_blank" rel="noopener noreferrer"
+                                   class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-sm transition-colors">
+                                    Ver Guía
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </FadeIn>
+            }
+        </div>
+
+        @* Sin resultados *@
+        @if (filtered.Count == 0)
+        {
+            <div class="text-center py-12">
+                <Icon Name="BookOpen" Class="h-16 w-16 text-gray-600 mx-auto mb-4" />
+                <h3 class="text-xl font-semibold mb-2">No se encontraron guías</h3>
+                <p class="text-gray-400">Intenta con otros términos de búsqueda o filtros.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private record GuideItem(
+        int Id,
+        string Title,
+        string Game,
+        string Image,
+        string Difficulty,
+        string Duration,
+        double Rating,
+        string Author,
+        string Downloads,
+        string Description,
+        string[] Tags,
+        string Url);
+
+    private record DifficultyOption(string Id, string Name);
+
+    private static readonly GuideItem[] AllGuides =
+    [
+        new(
+            Id: 1,
+            Title: "Guía Completa de Stardew Valley: Optimiza tu Granja",
+            Game: "Stardew Valley",
+            Image: "https://cdn.cloudflare.steamstatic.com/steam/apps/413150/header.jpg",
+            Difficulty: "easy",
+            Duration: "25 min",
+            Rating: 4.6,
+            Author: "FarmExpert",
+            Downloads: "35.4K",
+            Description: "Maximiza tus ganancias y crea la granja más eficiente posible.",
+            Tags: ["Simulación", "Gestión", "Optimización", "Relajante"],
+            Url: "https://www.3djuegos.com/juegos/stardew-valley/guias-y-trucos/guia-completa-stardew-valley-todos-tipos-granja-personajes-recetas-trucos-consejos"),
+        new(
+            Id: 2,
+            Title: "Hollow Knight: Ruta de Jefes y Secretos",
+            Game: "Hollow Knight",
+            Image: "https://cdn.cloudflare.steamstatic.com/steam/apps/367520/header.jpg",
+            Difficulty: "hard",
+            Duration: "50 min",
+            Rating: 4.8,
+            Author: "BugSlayer",
+            Downloads: "28.3K",
+            Description: "Explora Hallownest con esta guía completa de jefes, habilidades y rutas ocultas.",
+            Tags: ["Metroidvania", "Exploración", "Combate", "Secretos"],
+            Url: "https://vandal.elespanol.com/guias/guia-hollow-knight-trucos-consejos-y-secretos/mejor-ruta-para-conseguir-las-habilidades-clave"),
+        new(
+            Id: 3,
+            Title: "Celeste: Técnicas Avanzadas de Movimiento",
+            Game: "Celeste",
+            Image: "https://cdn.cloudflare.steamstatic.com/steam/apps/504230/header.jpg",
+            Difficulty: "hard",
+            Duration: "40 min",
+            Rating: 4.9,
+            Author: "PlatformPro",
+            Downloads: "22.7K",
+            Description: "Domina el dash, los saltos precisos y supera los niveles más difíciles.",
+            Tags: ["Plataformas", "Precisión", "Narrativa", "Pixel Art"],
+            Url: "https://steamcommunity.com/sharedfiles/filedetails/?l=portuguese&id=2321970611"),
+        new(
+            Id: 4,
+            Title: "Cuphead: Cómo Derrotar a Todos los Jefes",
+            Game: "Cuphead",
+            Image: "https://cdn.cloudflare.steamstatic.com/steam/apps/268910/header.jpg",
+            Difficulty: "medium",
+            Duration: "35 min",
+            Rating: 4.7,
+            Author: "RetroBoss",
+            Downloads: "31.2K",
+            Description: "Guía visual para vencer a cada jefe con estrategias y patrones de ataque.",
+            Tags: ["Run and Gun", "Jefes", "Retro", "Cooperativo"],
+            Url: "https://vandal.elespanol.com/guias/guia-cuphead-trucos-y-consejos"),
+        new(
+            Id: 5,
+            Title: "Hades: Builds y Bendiciones para Cada Arma",
+            Game: "Hades",
+            Image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/header.jpg",
+            Difficulty: "medium",
+            Duration: "35 min",
+            Rating: 4.9,
+            Author: "RoguelikePro",
+            Downloads: "29.7K",
+            Description: "Combinaciones de bendiciones y mejoras para dominar el inframundo.",
+            Tags: ["Roguelike", "Builds", "Combate", "Estrategia"],
+            Url: "https://vandal.elespanol.com/guias/guia-hades-trucos-consejos-y-secretos"),
+        new(
+            Id: 6,
+            Title: "Undertale: Cómo Obtener Todos los Finales",
+            Game: "Undertale",
+            Image: "https://cdn.cloudflare.steamstatic.com/steam/apps/391540/header.jpg",
+            Difficulty: "medium",
+            Duration: "30 min",
+            Rating: 4.5,
+            Author: "PacifistGamer",
+            Downloads: "33.1K",
+            Description: "Descubre cómo desbloquear los finales pacifista, neutral y genocida.",
+            Tags: ["RPG", "Narrativa", "Decisiones", "Finales"],
+            Url: "https://vandal.elespanol.com/guias/guia-undertale-trucos-y-consejos"),
+    ];
+
+    private static readonly DifficultyOption[] Difficulties =
+    [
+        new("all", "Todas las Dificultades"),
+        new("easy", "Fácil"),
+        new("medium", "Intermedio"),
+        new("hard", "Avanzado")
+    ];
+
+    private string searchTerm = "";
+    private string selectedDifficulty = "all";
+
+    private List<GuideItem> FilteredGuides => AllGuides
+        .Where(g =>
+            (g.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+             g.Game.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) &&
+            (selectedDifficulty == "all" || g.Difficulty == selectedDifficulty))
+        .ToList();
+
+    private static string DifficultyLabel(string difficulty) => difficulty switch
+    {
+        "easy" => "Fácil",
+        "medium" => "Intermedio",
+        _ => "Avanzado"
+    };
+
+    private static string DifficultyColor(string difficulty) => difficulty switch
+    {
+        "easy" => "text-green-400 bg-green-400/20",
+        "medium" => "text-yellow-400 bg-yellow-400/20",
+        "hard" => "text-red-400 bg-red-400/20",
+        _ => "text-gray-400 bg-gray-400/20"
+    };
+}

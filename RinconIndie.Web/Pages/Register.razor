@@ -1,0 +1,272 @@
+@page "/register"
+@using System.Globalization
+@inject AuthService Auth
+@inject NavigationManager Nav
+
+<PageTitle>Crear cuenta - El Rincon Indie</PageTitle>
+
+<div class="min-h-screen bg-gray-900 pt-28 pb-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+
+    @* Gamepad loco que se mueve por toda la pantalla (aparece al hacer clic en el gamepad) *@
+    @if (isGamepadCrazy)
+    {
+        <div class="fixed inset-0 z-50 pointer-events-none" style="animation: crazyMove 3s linear infinite;">
+            <div class="absolute animate-bounce shadow-2xl"
+                 style="top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1.5); animation: crazyMove 3s linear infinite;">
+                <div class="bg-gradient-to-r from-purple-600 to-pink-600 p-4 rounded-full">
+                    <div class="animate-spin h-12 w-12" style="animation-duration: 0.1s;">
+                        <Icon Name="Gamepad2" Class="h-12 w-12 text-white" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="max-w-2xl mx-auto">
+
+        <FadeIn>
+            <div class="text-center mb-8">
+                <div class="flex justify-center mb-6">
+                    <div class="bg-gradient-to-r from-purple-600 to-pink-600 p-4 rounded-full cursor-pointer relative transition-all duration-300 @(isGamepadCrazy ? "opacity-0" : "hover:scale-110")"
+                         @onclick="OnGamepadClick">
+                        <div class="animate-spin h-12 w-12" style="animation-duration: 3s;">
+                            <Icon Name="Gamepad2" Class="h-12 w-12 text-white" />
+                        </div>
+                    </div>
+                </div>
+                <h2 class="text-3xl font-bold text-white mb-2">Únete a la comunidad gamer</h2>
+                <p class="text-gray-400">Crea tu cuenta y descubre el mejor contenido gaming</p>
+            </div>
+        </FadeIn>
+
+        <FadeIn Delay="200">
+            <div class="bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700">
+                <form @onsubmit="HandleSubmit" @onsubmit:preventDefault class="space-y-6">
+
+                    @* Usuario y Email *@
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Nombre de Usuario *</label>
+                            <div class="relative">
+                                <Icon Name="User" Class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                <input type="text" @bind="username" @bind:event="oninput" @bind:after="ClearError" required
+                                       class="w-full pl-10 pr-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none transition-colors"
+                                       placeholder="GamerPro123" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Email *</label>
+                            <div class="relative">
+                                <Icon Name="Mail" Class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                <input type="email" @bind="email" @bind:event="oninput" @bind:after="ClearError" required
+                                       class="w-full pl-10 pr-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none transition-colors"
+                                       placeholder="tu@email.com" />
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Nombre y Apellido *@
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Nombre *</label>
+                            <input type="text" @bind="firstName" @bind:event="oninput" @bind:after="ClearError" required
+                                   class="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none transition-colors"
+                                   placeholder="Tu nombre" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Apellido *</label>
+                            <input type="text" @bind="lastName" @bind:event="oninput" @bind:after="ClearError" required
+                                   class="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none transition-colors"
+                                   placeholder="Tu apellido" />
+                        </div>
+                    </div>
+
+                    @* Fecha de nacimiento y Género favorito *@
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Fecha de Nacimiento *</label>
+                            <div class="relative">
+                                <Icon Name="Calendar" Class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                <input type="date" value="@birthDate" @onchange="OnBirthDateChanged" required
+                                       class="w-full pl-10 pr-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none transition-colors" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Género Favorito</label>
+                            <select @bind="favoriteGenre" @bind:after="ClearError"
+                                    class="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none transition-colors">
+                                <option value="">Selecciona un género</option>
+                                @foreach (var genre in Genres)
+                                {
+                                    <option value="@genre">@genre</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    @* Contraseñas *@
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Contraseña *</label>
+                            <div class="relative">
+                                <Icon Name="Lock" Class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                <input type="@(showPassword ? "text" : "password")" @bind="password" @bind:event="oninput" @bind:after="ClearError" required
+                                       class="w-full pl-10 pr-12 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none transition-colors"
+                                       placeholder="Mínimo 6 caracteres" />
+                                <button type="button" @onclick="() => showPassword = !showPassword"
+                                        class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300">
+                                    <Icon Name="@(showPassword ? "EyeOff" : "Eye")" Class="h-5 w-5" />
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Confirmar Contraseña *</label>
+                            <div class="relative">
+                                <Icon Name="Lock" Class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                <input type="@(showConfirmPassword ? "text" : "password")" @bind="confirmPassword" @bind:event="oninput" @bind:after="ClearError" required
+                                       class="w-full pl-10 pr-12 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none transition-colors"
+                                       placeholder="Repite tu contraseña" />
+                                <button type="button" @onclick="() => showConfirmPassword = !showConfirmPassword"
+                                        class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300">
+                                    <Icon Name="@(showConfirmPassword ? "EyeOff" : "Eye")" Class="h-5 w-5" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Mensaje de error *@
+                    @if (!string.IsNullOrEmpty(error))
+                    {
+                        <div class="bg-red-600/20 border border-red-600 rounded-lg p-3">
+                            <p class="text-red-400 text-sm">@error</p>
+                        </div>
+                    }
+
+                    @* Botón *@
+                    <button type="submit"
+                            disabled="@isLoading"
+                            class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 px-4 rounded-lg transition-all duration-300 flex items-center justify-center">
+                        @if (isLoading)
+                        {
+                            <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                            <span>Creando cuenta...</span>
+                        }
+                        else
+                        {
+                            <Icon Name="UserPlus" Class="mr-2 h-4 w-4" />
+                            <span>Crear Cuenta</span>
+                        }
+                    </button>
+
+                    <div class="text-center">
+                        <p class="text-gray-400">
+                            ¿Ya tienes cuenta?
+                            <a href="/login" class="text-purple-400 hover:text-purple-300 font-semibold transition-colors">
+                                Inicia sesión aquí
+                            </a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </FadeIn>
+    </div>
+</div>
+
+@code {
+    private static readonly string[] Genres =
+    [
+        "Acción", "Aventura", "RPG", "Estrategia", "Simulación", "Deportes", "Carreras",
+        "Puzzle", "Indie", "Terror", "Plataformas", "Metroidvania", "Roguelike", "MMORPG"
+    ];
+
+    private string username = "";
+    private string email = "";
+    private string password = "";
+    private string confirmPassword = "";
+    private string firstName = "";
+    private string lastName = "";
+    private string birthDate = "";
+    private string favoriteGenre = "";
+
+    private bool showPassword;
+    private bool showConfirmPassword;
+    private bool isLoading;
+    private string error = "";
+    private bool isGamepadCrazy;
+
+    private void ClearError() => error = "";
+
+    // El campo de fecha se maneja a mano: Blazor esperaría un DateTime y aquí lo validamos como texto.
+    private void OnBirthDateChanged(ChangeEventArgs e)
+    {
+        birthDate = e.Value?.ToString() ?? "";
+        error = "";
+    }
+
+    private bool Validate(out DateTime birth)
+    {
+        birth = default;
+
+        if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) ||
+            string.IsNullOrEmpty(confirmPassword) || string.IsNullOrEmpty(firstName) || string.IsNullOrEmpty(lastName) ||
+            string.IsNullOrEmpty(birthDate) || string.IsNullOrEmpty(favoriteGenre))
+        {
+            error = "Todos los campos son obligatorios";
+            return false;
+        }
+
+        if (password != confirmPassword)
+        {
+            error = "Las contraseñas no coinciden";
+            return false;
+        }
+
+        if (password.Length < 6)
+        {
+            error = "La contraseña debe tener al menos 6 caracteres";
+            return false;
+        }
+
+        // El campo de fecha del navegador entrega el valor como "año-mes-día".
+        if (!DateTime.TryParseExact(birthDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out birth))
+        {
+            error = "La fecha de nacimiento no es válida";
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (!Validate(out var birth)) return;
+
+        isLoading = true;
+        error = "";
+
+        var request = new RegisterRequest(username, email, firstName, lastName, birth, favoriteGenre, password);
+        var result = await Auth.RegisterAsync(request);
+
+        if (result.Success)
+        {
+            Nav.NavigateTo("/");
+        }
+        else
+        {
+            error = result.Message ?? "Error al registrarse";
+        }
+
+        isLoading = false;
+    }
+
+    private async Task OnGamepadClick()
+    {
+        isGamepadCrazy = true;
+        await Task.Delay(3000);
+        isGamepadCrazy = false;
+    }
+}

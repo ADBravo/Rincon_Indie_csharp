@@ -1,0 +1,101 @@
+@inject IJSRuntime JS
+
+<div class="flex @(IsUser ? "justify-end" : "justify-start") group mb-8">
+    <div class="max-w-[85%] @BubbleColors rounded-3xl p-6 shadow-2xl border @BorderColors relative backdrop-blur-sm">
+        <div class="flex items-start space-x-4">
+
+            @if (!IsUser)
+            {
+                <div class="w-10 h-10 @(IsError ? "bg-gradient-to-br from-red-500 to-red-600" : "bg-gradient-to-br from-purple-500 to-pink-500") rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-lg">
+                    <Icon Name="Bot" Class="h-5 w-5 text-white" />
+                </div>
+            }
+
+            <div class="flex-1 min-w-0">
+                @if (Message.Type == ChatMessageType.Loading)
+                {
+                    <div class="flex items-center space-x-4">
+                        <div class="flex space-x-1">
+                            <div class="w-4 h-4 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full animate-bounce" style="animation-delay: 0s"></div>
+                            <div class="w-4 h-4 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full animate-bounce" style="animation-delay: 0.15s"></div>
+                            <div class="w-4 h-4 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full animate-bounce" style="animation-delay: 0.3s"></div>
+                        </div>
+                        <span class="text-base font-medium text-gray-300">@Message.Text</span>
+                    </div>
+                }
+                else if (Message.Type == ChatMessageType.Ai)
+                {
+                    @* La API ya devuelve el texto sin Markdown, así que se muestra tal cual, respetando los saltos de línea. *@
+                    <div class="text-gray-100 leading-relaxed text-base whitespace-pre-line break-words">@Message.Text</div>
+                }
+                else
+                {
+                    <span class="font-medium leading-relaxed break-words text-base">@Message.Text</span>
+                }
+
+                <div class="flex items-center justify-between mt-4">
+                    <div class="text-sm opacity-80">@Message.Timestamp.ToString("HH:mm")</div>
+
+                    @if (Message.Type != ChatMessageType.Loading)
+                    {
+                        <div class="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                            <button @onclick="CopyText"
+                                    class="p-2 hover:bg-white/20 rounded-full transition-all duration-200 hover:scale-110"
+                                    title="Copiar mensaje">
+                                <Icon Name="Copy" Class="h-4 w-4" />
+                            </button>
+                            @if (IsError && OnRetry.HasDelegate)
+                            {
+                                <button @onclick="() => OnRetry.InvokeAsync(Message.Id)"
+                                        class="p-2 hover:bg-white/20 rounded-full transition-all duration-200 hover:scale-110"
+                                        title="Reintentar">
+                                    <Icon Name="RefreshCw" Class="h-4 w-4" />
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (IsUser)
+            {
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-lg">
+                    <Icon Name="User" Class="h-5 w-5 text-white" />
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ChatMessage Message { get; set; } = default!;
+    [Parameter] public EventCallback<int> OnRetry { get; set; }
+
+    private bool IsUser => Message.Type == ChatMessageType.User;
+    private bool IsError => Message.Type == ChatMessageType.Error;
+
+    private string BubbleColors => IsUser
+        ? "bg-gradient-to-br from-purple-600 via-purple-500 to-pink-600 text-white"
+        : IsError
+            ? "bg-gradient-to-br from-red-600 via-red-500 to-red-600 text-red-100"
+            : "bg-gradient-to-br from-gray-700 via-gray-600 to-gray-700 text-gray-100";
+
+    private string BorderColors => IsUser
+        ? "border-purple-400/40 shadow-purple-500/20"
+        : IsError
+            ? "border-red-400/40 shadow-red-500/20"
+            : "border-gray-500/40 shadow-gray-500/20";
+
+    // Copia al portapapeles usando la función que el navegador ya trae (no hay JavaScript propio).
+    private async Task CopyText()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", Message.Text);
+        }
+        catch (JSException)
+        {
+            // El navegador no permitió copiar (por ejemplo, sin permisos): se ignora.
+        }
+    }
+}

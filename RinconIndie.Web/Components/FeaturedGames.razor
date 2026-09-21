@@ -1,0 +1,68 @@
+@using System.Globalization
+
+<section class="py-20 bg-gray-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <FadeIn>
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-white mb-4">Juegos Destacados</h2>
+                <p class="text-gray-400 text-lg">Los títulos más populares y mejor valorados</p>
+            </div>
+        </FadeIn>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @for (var i = 0; i < Games.Length; i++)
+            {
+                var game = Games[i];
+
+                <FadeIn Delay="@(i * 200)">
+                    <div class="bg-gray-800 rounded-2xl overflow-hidden hover:transform hover:scale-105 transition-all duration-500 hover:shadow-2xl group">
+                        <div class="relative overflow-hidden">
+                            <img src="@game.Image"
+                                 alt="@game.Title"
+                                 class="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500" />
+                            <div class="absolute top-4 right-4 bg-black/70 px-3 py-1 rounded-full">
+                                <span class="text-yellow-400 text-sm flex items-center">
+                                    <Icon Name="Star" Class="h-4 w-4 fill-current mr-1" />
+                                    @game.Rating.ToString("0.0", CultureInfo.InvariantCulture)
+                                </span>
+                            </div>
+                            <div class="absolute top-4 left-4 bg-purple-600 px-3 py-1 rounded-full text-sm font-semibold">
+                                @game.Category
+                            </div>
+                        </div>
+
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2">@game.Title</h3>
+                            <p class="text-gray-400 mb-3">@game.Description</p>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-sm text-purple-300">@game.Developer</span>
+                                <span class="text-green-400 font-semibold">@game.Price</span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-sm text-gray-500">
+                                <div class="flex items-center space-x-4">
+                                    <span class="flex items-center">
+                                        <Icon Name="User" Class="h-4 w-4 mr-1" />
+                                        @game.Author
+                                    </span>
+                                    <span class="flex items-center">
+                                        <Icon Name="Calendar" Class="h-4 w-4 mr-1" />
+                                        @game.Date
+                                    </span>
+                                </div>
+                                <span class="flex items-center">
+                                    <Icon Name="Eye" Class="h-4 w-4 mr-1" />
+                                    @game.Views
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </FadeIn>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private static readonly Game[] Games = GameData.FeaturedGames;
+}

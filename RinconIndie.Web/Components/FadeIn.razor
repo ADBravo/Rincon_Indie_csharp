@@ -1,0 +1,12 @@
+@* Reemplazo de FadeInOnScroll.jsx. La animación vive en css/app.css (clase "fade-in"), sin JavaScript. *@
+
+<div class="fade-in" style="--fade-delay: @(Delay)ms">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Retraso en milisegundos (solo se usa en navegadores sin soporte de animación por scroll).</summary>
+    [Parameter] public int Delay { get; set; }
+}

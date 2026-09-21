@@ -1,0 +1,271 @@
+@page "/ai"
+@attribute [Authorize]
+@inject SessionState Session
+@inject IaService Ia
+
+<PageTitle>IA Gaming - El Rincon Indie</PageTitle>
+
+<div class="pt-20 min-h-screen bg-gray-900 text-white">
+    <div class="max-w-6xl mx-auto px-4 py-8">
+
+        @* Encabezado *@
+        <FadeIn>
+            <div class="text-center mb-8">
+                <div class="flex justify-center mb-6">
+                    <div class="bg-gradient-to-r from-purple-600 to-pink-600 p-4 rounded-full animate-pulse">
+                        <Icon Name="Brain" Class="h-12 w-12 text-white" />
+                    </div>
+                </div>
+                <h1 class="text-4xl font-bold mb-4 bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent">
+                    IA Gaming Assistant
+                </h1>
+                <p class="text-gray-400 text-lg mb-4">
+                    Tu asistente experto en videojuegos. Pregúntame lo que quieras sobre gaming.
+                </p>
+                <div class="inline-flex items-center px-4 py-2 bg-purple-600/20 rounded-full border border-purple-500/30">
+                    <Icon Name="Sparkles" Class="h-4 w-4 text-yellow-400 mr-2" />
+                    <span class="text-sm text-purple-300">Powered by Advanced Gaming AI</span>
+                </div>
+            </div>
+        </FadeIn>
+
+        <div class="grid lg:grid-cols-4 gap-6">
+
+            @* Área del chat *@
+            <div class="lg:col-span-3">
+                <div class="bg-gradient-to-br from-gray-800/95 via-gray-900/95 to-purple-900/20 backdrop-blur-xl rounded-3xl border border-purple-500/20 shadow-2xl shadow-purple-500/10 h-[600px] flex flex-col">
+
+                    @* Cabecera del chat *@
+                    <div class="p-6 border-b border-gray-700/50">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                                    <Icon Name="Bot" Class="h-5 w-5 text-white" />
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white">Gaming AI Assistant</h3>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                                        <span class="text-sm text-green-400">Online</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-sm text-gray-400">
+                                @if (!string.IsNullOrEmpty(Session.User?.Username))
+                                {
+                                    <span>Hola, @(Session.User!.Username)! 👋</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Mensajes. Con mensajes, "flex-col-reverse" mantiene la vista siempre abajo (sin JavaScript). *@
+                    <div class="flex-1 overflow-y-auto p-6 @(messages.Count > 0 ? "flex flex-col-reverse" : "")"
+                         style="scrollbar-width: thin; scrollbar-color: rgb(168 85 247 / 0.5) rgb(31 41 55 / 0.5);">
+                        @if (messages.Count == 0)
+                        {
+                            <FadeIn>
+                                <div class="text-center py-12">
+                                    <div class="w-20 h-20 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                                        <Icon Name="Gamepad2" Class="w-10 h-10 text-purple-300" />
+                                    </div>
+                                    <h3 class="text-xl font-bold text-white mb-2">¡Bienvenido al Gaming AI!</h3>
+                                    <p class="text-gray-400 text-lg mb-6">
+                                        Soy tu asistente experto en videojuegos. Puedo ayudarte con:
+                                    </p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl mx-auto text-sm">
+                                        @foreach (var capability in Capabilities)
+                                        {
+                                            <div class="bg-gray-800/50 rounded-lg p-3 text-left">
+                                                <Icon Name="@capability.Icon" Class="@($"h-4 w-4 mb-1 {capability.Color}")" />
+                                                <span class="text-purple-300">@capability.Description</span>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </FadeIn>
+                        }
+                        else
+                        {
+                            <div class="mb-auto">
+                                @foreach (var message in messages)
+                                {
+                                    <ChatBubble @key="message.Id" Message="message" OnRetry="Retry" />
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    @* Caja de texto *@
+                    <div class="p-6 border-t border-gray-700/50">
+                        <div class="flex items-center space-x-4">
+                            <div class="flex-1 relative">
+                                <input type="text"
+                                       @bind="userPrompt"
+                                       @bind:event="oninput"
+                                       @onkeydown="OnKeyDown"
+                                       placeholder="@(isLoading ? "Esperando respuesta..." : "Pregúntame sobre juegos, géneros, recomendaciones...")"
+                                       disabled="@isLoading"
+                                       class="w-full px-6 py-4 bg-gray-700/50 text-white rounded-xl border border-gray-600/50 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-400/50 transition-all duration-300 placeholder-gray-400 text-lg @(isLoading ? "opacity-50 cursor-not-allowed" : "hover:border-purple-500/30")" />
+                                @if (!string.IsNullOrEmpty(userPrompt) && !isLoading)
+                                {
+                                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2">
+                                        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                                    </div>
+                                }
+                            </div>
+
+                            <button @onclick="SendMessage"
+                                    disabled="@(!CanSend)"
+                                    class="px-6 py-4 rounded-xl transition-all duration-300 transform hover:scale-105 active:scale-95 @(CanSend ? "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 shadow-lg shadow-purple-500/25 border border-purple-400/30" : "bg-gray-600/50 cursor-not-allowed opacity-50")">
+                                @if (isLoading)
+                                {
+                                    <div class="h-6 w-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                }
+                                else
+                                {
+                                    <Icon Name="SendHorizontal" Class="h-6 w-6 text-white drop-shadow-sm" />
+                                }
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* Barra lateral *@
+            <div class="space-y-6">
+                <FadeIn Delay="200">
+                    <div class="bg-gray-800 rounded-2xl p-6">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <Icon Name="Zap" Class="mr-2 h-5 w-5 text-yellow-400" />
+                            Preguntas Rápidas
+                        </h3>
+                        <div class="space-y-2 max-h-64 overflow-y-auto"
+                             style="scrollbar-width: thin; scrollbar-color: rgb(168 85 247 / 0.3) rgb(31 41 55 / 0.3);">
+                            @foreach (var question in SuggestedQuestions)
+                            {
+                                <button @onclick="() => userPrompt = question"
+                                        disabled="@isLoading"
+                                        class="w-full text-left p-3 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-sm text-gray-300 hover:text-white transition-colors">
+                                    @question
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </FadeIn>
+
+                <FadeIn Delay="500">
+                    <div class="bg-gray-800 rounded-2xl p-6">
+                        <h3 class="text-lg font-semibold mb-4 text-center">Estadísticas de la IA</h3>
+                        <div class="space-y-3">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-purple-400">15,247</div>
+                                <div class="text-xs text-gray-400">Consultas respondidas</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-blue-400">98.5%</div>
+                                <div class="text-xs text-gray-400">Precisión en respuestas</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-green-400">4.9/5</div>
+                                <div class="text-xs text-gray-400">Satisfacción usuarios</div>
+                            </div>
+                        </div>
+                    </div>
+                </FadeIn>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private record Capability(string Icon, string Description, string Color);
+
+    private static readonly Capability[] Capabilities =
+    [
+        new("Zap", "Análisis personalizado basado en tus gustos", "text-emerald-400"),
+        new("Brain", "Mecánicas profundas y sistemas de juego", "text-blue-400"),
+        new("Trophy", "Estrategias pro y análisis meta", "text-yellow-400"),
+        new("Target", "Hardware, configs y rendimiento", "text-purple-400")
+    ];
+
+    private static readonly string[] SuggestedQuestions =
+    [
+        "¿Qué juegos indie me recomiendas para 2024?",
+        "Analiza las mecánicas de Elden Ring",
+        "Mejores juegos competitivos actuales",
+        "Setup gaming óptimo para mi presupuesto",
+        "Diferencias entre Unreal y Unity",
+        "Juegos con mejor narrativa inmersiva",
+        "¿Qué juegos indie me recomiendas si me gusta Hollow Knight?",
+        "Explícame las diferencias entre roguelike y roguelite",
+        "¿Cuáles son los mejores juegos de plataformas de 2024?",
+        "Dame consejos para mejorar en juegos competitivos",
+        "¿Qué características hacen especial a Stardew Valley?",
+        "Recomiéndame juegos con narrativa profunda"
+    ];
+
+    private readonly List<ChatMessage> messages = [];
+    private string userPrompt = "";
+    private bool isLoading;
+    private int nextId = 1;
+
+    private bool CanSend => !isLoading && !string.IsNullOrWhiteSpace(userPrompt);
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            await SendMessage();
+        }
+    }
+
+    private async Task SendMessage()
+    {
+        if (!CanSend) return;
+
+        var prompt = userPrompt.Trim();
+
+        // 1. Muestra tu mensaje y el indicador de "pensando"
+        messages.Add(new ChatMessage(nextId++, ChatMessageType.User, prompt, DateTime.Now));
+        messages.Add(new ChatMessage(nextId++, ChatMessageType.Loading, "Analizando tu consulta gaming...", DateTime.Now));
+        userPrompt = "";
+        isLoading = true;
+
+        if (!Session.IsAuthenticated)
+        {
+            ReplaceLoading(ChatMessageType.Ai, "Debes iniciar sesión para usar esta función.");
+            isLoading = false;
+            return;
+        }
+
+        // 2. Pregunta a la API y reemplaza el indicador por la respuesta (o por el error)
+        var result = await Ia.AskAsync(prompt);
+
+        if (result.Success)
+        {
+            ReplaceLoading(ChatMessageType.Ai, result.Text!);
+        }
+        else
+        {
+            ReplaceLoading(ChatMessageType.Error, result.Message ?? "Error al procesar tu mensaje.");
+        }
+
+        isLoading = false;
+    }
+
+    private void ReplaceLoading(ChatMessageType type, string text)
+    {
+        messages[^1] = new ChatMessage(nextId++, type, text, DateTime.Now);
+    }
+
+    // "Reintentar": vuelve a poner en la caja de texto la pregunta que falló.
+    private void Retry(int errorId)
+    {
+        var index = messages.FindIndex(m => m.Id == errorId);
+        if (index > 0 && messages[index - 1].Type == ChatMessageType.User)
+        {
+            userPrompt = messages[index - 1].Text;
+        }
+    }
+}

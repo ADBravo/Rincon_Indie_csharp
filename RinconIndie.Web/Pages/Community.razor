@@ -1,0 +1,401 @@
+@page "/community"
+@attribute [Authorize]
+@using System.Globalization
+@inject SessionState Session
+@inject CommunityService CommunityApi
+@inject HttpClient Http
+
+<PageTitle>Comunidad - El Rincon Indie</PageTitle>
+
+<div class="pt-20 min-h-screen bg-gray-900 text-white">
+    <div class="max-w-6xl mx-auto px-4 py-8">
+
+        @* Encabezado *@
+        <FadeIn>
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold mb-4">Comunidad Gaming</h1>
+                <p class="text-gray-400 text-lg mb-8">
+                    Conéctate con otros jugadores, participa en debates y comparte tus experiencias
+                </p>
+                <div class="flex justify-center items-center space-x-8 mb-6">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-purple-400">@FormatNumber(totalUsers + 3)</div>
+                        <div class="text-sm text-gray-400">Miembros</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-400">@(totalComments + StaticPosts.Length)</div>
+                        <div class="text-sm text-gray-400">Posts totales</div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-2xl p-6 border border-purple-500/30 max-w-md mx-auto">
+                    <Icon Name="Brain" Class="h-8 w-8 text-purple-400 mx-auto mb-3" />
+                    <h3 class="text-lg font-semibold text-white mb-2">¿Necesitas ayuda gaming?</h3>
+                    <p class="text-gray-300 text-sm mb-4">Consulta con nuestra IA especializada en videojuegos</p>
+                    <a href="/ai"
+                       class="inline-flex items-center bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 px-4 py-2 rounded-lg transition-all duration-300">
+                        <Icon Name="Brain" Class="mr-2 h-4 w-4" />
+                        Chatear con IA Gaming
+                    </a>
+                </div>
+            </div>
+        </FadeIn>
+
+        <div class="grid lg:grid-cols-4 gap-8">
+
+            @* Columna lateral *@
+            <div class="lg:col-span-1">
+                <div class="bg-gray-800 rounded-2xl p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <Icon Name="Calendar" Class="mr-2 h-5 w-5 text-purple-400" />
+                        Eventos
+                    </h3>
+                    <div class="space-y-3">
+                        @foreach (var tournament in Tournaments)
+                        {
+                            <div class="border-l-4 border-purple-500 pl-3">
+                                <div class="font-semibold text-sm">@tournament.Name</div>
+                                <div class="text-xs text-gray-400">@tournament.Date</div>
+                                <div class="text-xs text-green-400">@tournament.Prize</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 rounded-2xl p-6">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <Icon Name="Trophy" Class="mr-2 h-5 w-5 text-yellow-400" />
+                        Top Gamers
+                    </h3>
+                    <div class="space-y-3">
+                        @foreach (var gamer in TopGamers)
+                        {
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 @gamer.ColorClass rounded-full flex items-center justify-center text-sm font-bold">
+                                    @gamer.Rank
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-sm">@gamer.Name</div>
+                                    <div class="text-xs text-gray-400">@gamer.Xp XP</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @* Columna principal *@
+            <div class="lg:col-span-3">
+
+                @* Formulario para publicar *@
+                <div class="bg-gray-800 rounded-2xl p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">¿Qué estás jugando, @(Session.User?.Username)?</h3>
+
+                    <textarea @bind="commentText"
+                              @bind:event="oninput"
+                              placeholder="Comparte tu experiencia gaming, descubrimientos o recomendaciones..."
+                              class="w-full p-4 bg-gray-700 rounded-lg text-white border border-gray-600 focus:border-purple-500 focus:outline-none resize-none"
+                              rows="3"></textarea>
+
+                    <div class="flex items-center justify-between mt-4">
+                        <div>
+                            <label for="imageUpload"
+                                   class="inline-block bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium px-5 py-2 rounded-lg cursor-pointer transition-all duration-300 shadow-lg shadow-purple-500/25 border border-purple-400/30">
+                                📷 Añadir imagen
+                            </label>
+                            <InputFile @key="inputKey" id="imageUpload" OnChange="OnImageSelected" accept="image/jpeg,image/png" class="hidden" />
+                        </div>
+
+                        <button @onclick="Publish"
+                                disabled="@(!CanPublish)"
+                                class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 px-6 py-2 rounded-lg transition-colors flex items-center @(CanPublish ? "" : "opacity-50 cursor-not-allowed")">
+                            @if (isPosting)
+                            {
+                                <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                            }
+                            else
+                            {
+                                <Icon Name="SendHorizonal" Class="mr-2 h-4 w-4" />
+                            }
+                            Publicar
+                        </button>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(error))
+                    {
+                        <div class="bg-red-600/20 border border-red-600 rounded-lg p-3 mt-4">
+                            <p class="text-red-400 text-sm">@error</p>
+                        </div>
+                    }
+
+                    @if (selectedImage is not null)
+                    {
+                        <div class="mt-4">
+                            @if (previewUrl is not null)
+                            {
+                                <img src="@previewUrl" alt="Vista previa" class="w-full max-w-md h-40 object-cover rounded-lg mb-2" />
+                            }
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs text-gray-500">@selectedImage.Name</p>
+                                <button @onclick="ClearImage" class="text-red-400 hover:text-red-300 text-sm">Eliminar</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="space-y-6">
+
+                    @* Publicaciones de ejemplo (fijas, como en tu front original) *@
+                    @for (var i = 0; i < StaticPosts.Length; i++)
+                    {
+                        var post = StaticPosts[i];
+
+                        <FadeIn Delay="@(i * 100)">
+                            <div class="bg-gray-800 rounded-2xl p-6 hover:bg-gray-750 transition-colors">
+                                <div class="flex items-start space-x-4">
+                                    <img src="@post.Avatar" alt="@post.Author" class="w-12 h-12 rounded-full object-cover" />
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <h4 class="font-semibold">@post.Author</h4>
+                                            <span class="text-purple-400 text-sm">• @post.Game</span>
+                                            <span class="text-gray-500 text-sm">• @post.Time</span>
+                                        </div>
+                                        <p class="text-gray-300 mb-4">@post.Content</p>
+                                        @if (post.Image is not null)
+                                        {
+                                            <img src="@post.Image" alt="Post image" class="w-full max-w-md h-40 object-cover rounded-lg mb-4" />
+                                        }
+                                        <div class="flex items-center space-x-6">
+                                            <button class="flex items-center space-x-2 text-gray-400 hover:text-red-400 transition-colors">
+                                                <Icon Name="Heart" Class="h-5 w-5" />
+                                                <span>@post.Likes</span>
+                                            </button>
+                                            <button class="flex items-center space-x-2 text-gray-400 hover:text-blue-400 transition-colors">
+                                                <Icon Name="MessageCircle" Class="h-5 w-5" />
+                                                <span>@post.Replies</span>
+                                            </button>
+                                            <button class="flex items-center space-x-2 text-gray-400 hover:text-green-400 transition-colors">
+                                                <Icon Name="Share2" Class="h-5 w-5" />
+                                                <span>Compartir</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </FadeIn>
+                    }
+
+                    @* Comentarios reales (vienen de la API) *@
+                    @if (loadingComments)
+                    {
+                        <p class="text-gray-400 text-center">Cargando comentarios...</p>
+                    }
+                    else if (!string.IsNullOrEmpty(loadError))
+                    {
+                        <div class="bg-red-600/20 border border-red-600 rounded-lg p-3">
+                            <p class="text-red-400 text-sm">@loadError</p>
+                        </div>
+                    }
+
+                    @for (var i = 0; i < comments.Count; i++)
+                    {
+                        var comment = comments[i];
+                        var username = comment.User?.Username;
+
+                        <FadeIn @key="comment.Id" Delay="@(i * 100)">
+                            <div class="bg-gray-800 rounded-2xl p-6 hover:bg-gray-750 transition-colors">
+                                <div class="flex items-start space-x-4">
+                                    <div class="w-12 h-12 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white font-bold">@(string.IsNullOrEmpty(username) ? "A" : username[..1].ToUpperInvariant())</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <h4 class="font-semibold">@username</h4>
+                                            <span class="text-gray-500 text-sm">• @comment.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)</span>
+                                        </div>
+                                        <p class="text-gray-300 mb-4">@comment.Text</p>
+                                        @if (!string.IsNullOrEmpty(comment.ImageUrl))
+                                        {
+                                            <img src="@ImageUrl(comment.ImageUrl)" alt="Comentario" class="w-full max-w-md h-40 object-cover rounded-lg mb-4" />
+                                        }
+                                        <div class="flex items-center space-x-6">
+                                            <button class="flex items-center space-x-2 text-gray-400 hover:text-red-400 transition-colors">
+                                                <Icon Name="Heart" Class="h-5 w-5" />
+                                                <span>0</span>
+                                            </button>
+                                            <button class="flex items-center space-x-2 text-gray-400 hover:text-blue-400 transition-colors">
+                                                <Icon Name="MessageCircle" Class="h-5 w-5" />
+                                                <span>Responder</span>
+                                            </button>
+                                            <button class="flex items-center space-x-2 text-gray-400 hover:text-green-400 transition-colors">
+                                                <Icon Name="Share2" Class="h-5 w-5" />
+                                                <span>Compartir</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </FadeIn>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private record CommunityPost(int Id, string Author, string Avatar, string Time, string Content, string Game, int Likes, int Replies, string? Image = null);
+    private record Tournament(string Name, string Date, string Prize);
+    private record TopGamer(int Rank, string Name, string Xp, string ColorClass);
+
+    private static readonly CommunityPost[] StaticPosts =
+    [
+        new(1, "CelesteClimber",
+            "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=50&h=50&fit=crop&crop=face",
+            "hace 2 horas",
+            "¡Finalmente completé las pantallas doradas de Celeste! Después de 80 horas de práctica, logré el 100%. Este juego realmente te enseña sobre perseverancia.",
+            "Celeste", 23, 8,
+            "https://cdn.cloudflare.steamstatic.com/steam/apps/504230/header.jpg"),
+        new(2, "IndieExplorer",
+            "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face",
+            "hace 4 horas",
+            "Recomiendo totalmente Hollow Knight para los fans del metroidvania. Los controles son perfectos y la banda sonora es increíble.",
+            "Hollow Knight", 45, 12),
+        new(3, "HadesRunner",
+            "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face",
+            "hace 1 día",
+            "¿Alguien más está obsesionado con conseguir el final verdadero de Hades? Llevo 50 intentos y cada run me engancha más. ¡Este roguelike es adictivo!",
+            "Hades", 31, 18)
+    ];
+
+    private static readonly Tournament[] Tournaments =
+    [
+        new("Torneo de Cuphead Speedrun", "25 Jul 2025", "$300"),
+        new("Liga de A Hat in Time", "30 Jul 2025", "$150"),
+        new("Competencia de Stardew Valley", "5 Ago 2025", "$250")
+    ];
+
+    private static readonly TopGamer[] TopGamers =
+    [
+        new(1, "ProGamer99", "2,847", "bg-yellow-500"),
+        new(2, "ElitePlayer", "2,156", "bg-gray-400"),
+        new(3, "GameMaster", "1,943", "bg-orange-400")
+    ];
+
+    // Formato de miles con punto (1.234), como toLocaleString('es-CO') en tu original.
+    private static readonly NumberFormatInfo SpanishNumbers = new() { NumberGroupSeparator = ".", NumberDecimalDigits = 0 };
+
+    private const long MaxPreviewBytes = 2 * 1024 * 1024;
+
+    private string commentText = "";
+    private List<CommentItem> comments = [];
+    private int totalUsers;
+    private int totalComments;
+
+    private IBrowserFile? selectedImage;
+    private string? previewUrl;
+    private int inputKey;
+
+    private bool loadingComments = true;
+    private string loadError = "";
+    private bool isPosting;
+    private string error = "";
+
+    private bool CanPublish => !string.IsNullOrWhiteSpace(commentText) && !isPosting;
+
+    private static string FormatNumber(int value) => value.ToString("N0", SpanishNumbers);
+
+    // Las imágenes vienen como "/uploads/..." relativo a la API: se completa con la dirección de la API.
+    private string ImageUrl(string relative) => new Uri(Http.BaseAddress!, relative.Replace('\\', '/')).AbsoluteUri;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var commentsTask = CommunityApi.GetCommentsAsync();
+        var commentCountTask = CommunityApi.GetCommentCountAsync();
+        var userCountTask = CommunityApi.GetUserCountAsync();
+
+        await Task.WhenAll(commentsTask, commentCountTask, userCountTask);
+
+        var result = await commentsTask;
+        comments = result.Comments;
+        loadError = result.Success ? "" : result.Message ?? "Error al obtener comentarios";
+        totalComments = await commentCountTask;
+        totalUsers = await userCountTask;
+        loadingComments = false;
+    }
+
+    private async Task OnImageSelected(InputFileChangeEventArgs e)
+    {
+        error = "";
+        var file = e.GetMultipleFiles(1).FirstOrDefault();
+        if (file is null) return;
+
+        var problem = CommunityService.ValidateImage(file.ContentType, file.Size);
+        if (problem is not null)
+        {
+            error = problem;
+            ClearImage();
+            return;
+        }
+
+        selectedImage = file;
+        previewUrl = null;
+
+        try
+        {
+            // Para la vista previa se usa una copia pequeña; al publicar se envía la imagen original.
+            var small = await file.RequestImageFileAsync("image/jpeg", 640, 400);
+            using var stream = small.OpenReadStream(MaxPreviewBytes);
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+            previewUrl = "data:image/jpeg;base64," + Convert.ToBase64String(memory.ToArray());
+        }
+        catch (Exception)
+        {
+            previewUrl = null; // Sin vista previa, pero la imagen se puede publicar igual.
+        }
+    }
+
+    private void ClearImage()
+    {
+        selectedImage = null;
+        previewUrl = null;
+        inputKey++; // Crea un campo de archivo nuevo, para poder elegir de nuevo la misma imagen.
+    }
+
+    private async Task Publish()
+    {
+        if (!CanPublish) return;
+
+        isPosting = true;
+        error = "";
+        Stream? stream = null;
+
+        try
+        {
+            if (selectedImage is not null)
+            {
+                stream = selectedImage.OpenReadStream(CommunityService.MaxImageBytes);
+            }
+
+            var result = await CommunityApi.PostCommentAsync(commentText, stream, selectedImage?.Name, selectedImage?.ContentType);
+
+            if (result.Success && result.Comment is not null)
+            {
+                comments.Insert(0, result.Comment);
+                totalComments++;
+                commentText = "";
+                ClearImage();
+            }
+            else
+            {
+                error = result.Message ?? "Error al publicar comentario";
+            }
+        }
+        finally
+        {
+            if (stream is not null) await stream.DisposeAsync();
+            isPosting = false;
+        }
+    }
+}

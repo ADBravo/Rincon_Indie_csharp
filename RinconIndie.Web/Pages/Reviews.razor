@@ -1,0 +1,66 @@
+@page "/reviews"
+@attribute [Authorize]
+@using System.Globalization
+
+<PageTitle>Reviews - El Rincon Indie</PageTitle>
+
+<div class="pt-20 min-h-screen bg-gray-900">
+    <div class="max-w-7xl mx-auto px-4 py-20">
+        <FadeIn>
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold text-white mb-4">Reviews de Juegos</h1>
+                <p class="text-gray-400 text-lg">Análisis detallados de los mejores títulos</p>
+            </div>
+        </FadeIn>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @for (var i = 0; i < Games.Length; i++)
+            {
+                var game = Games[i];
+                var rating = game.Rating.ToString("0.0", CultureInfo.InvariantCulture);
+
+                <FadeIn Delay="@(i * 150)">
+                    <div class="bg-gray-800 rounded-2xl overflow-hidden hover:transform hover:scale-105 transition-all duration-500 hover:shadow-2xl group">
+                        <div class="relative overflow-hidden">
+                            <img src="@game.Image"
+                                 alt="@game.Title"
+                                 class="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500" />
+                            <div class="absolute top-4 right-4 bg-black/70 px-3 py-1 rounded-full">
+                                <span class="text-yellow-400 text-sm flex items-center">
+                                    <Icon Name="Star" Class="h-4 w-4 fill-current mr-1" />
+                                    @rating
+                                </span>
+                            </div>
+                            <div class="absolute top-4 left-4 bg-purple-600 px-3 py-1 rounded-full text-sm font-semibold">
+                                @game.Category
+                            </div>
+                        </div>
+
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2">@game.Title</h3>
+                            <p class="text-gray-400 mb-3">@game.Description</p>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-sm text-purple-300">@game.Developer</span>
+                                <span class="text-green-400 font-semibold">@game.Price</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-yellow-400 flex items-center">
+                                    <Icon Name="Star" Class="h-4 w-4 fill-current mr-1" />
+                                    @(rating)/5
+                                </span>
+                                <a href="@game.ReviewUrl" target="_blank" rel="noopener noreferrer"
+                                   class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-sm transition-colors">
+                                    Leer Review
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </FadeIn>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly Game[] Games = GameData.FeaturedGames;
+}

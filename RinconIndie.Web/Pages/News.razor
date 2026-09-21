@@ -1,0 +1,164 @@
+@page "/news"
+@attribute [Authorize]
+<PageTitle>Noticias - El Rincon Indie</PageTitle>
+
+<div class="pt-20 min-h-screen bg-gray-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <FadeIn>
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold mb-4">Noticias Gaming</h1>
+                <p class="text-gray-400 text-lg">
+                    Mantente al día con las últimas noticias del mundo indie
+                </p>
+            </div>
+        </FadeIn>
+
+        @* Artículo destacado *@
+        <FadeIn>
+            <div class="relative mb-12 rounded-2xl overflow-hidden group">
+                <img src="@Featured.Image"
+                     alt="@Featured.Title"
+                     class="w-full h-96 object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                <div class="absolute bottom-0 left-0 right-0 p-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <span class="bg-red-600 px-3 py-1 rounded-full text-sm font-semibold">
+                            DESTACADO
+                        </span>
+                        <span class="text-gray-300 text-sm">@Featured.Author</span>
+                        <span class="text-gray-300 text-sm">@Featured.Date</span>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-3">@Featured.Title</h2>
+                    <p class="text-gray-300 text-lg mb-4">@Featured.Excerpt</p>
+                    @if (Featured.Url is not null)
+                    {
+                        <a href="@Featured.Url" target="_blank" rel="noopener noreferrer"
+                           class="inline-block bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg transition-colors">
+                            Leer Más
+                        </a>
+                    }
+                </div>
+            </div>
+        </FadeIn>
+
+        @* Cuadrícula de noticias *@
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @for (var i = 0; i < Rest.Length; i++)
+            {
+                var article = Rest[i];
+
+                <FadeIn Delay="@(i * 100)">
+                    <div class="bg-gray-800 rounded-2xl overflow-hidden hover:transform hover:scale-105 transition-all duration-300 group">
+                        <div class="relative overflow-hidden">
+                            <img src="@article.Image"
+                                 alt="@article.Title"
+                                 class="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500" />
+                            <div class="absolute top-4 right-4 bg-black/70 px-2 py-1 rounded text-sm">
+                                <Icon Name="Eye" Class="inline h-3 w-3 mr-1" />
+                                @article.Views
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-purple-400 text-sm font-semibold">
+                                    @article.Category.ToUpperInvariant()
+                                </span>
+                                <div class="flex items-center text-gray-400 text-sm">
+                                    <Icon Name="Clock" Class="h-4 w-4 mr-1" />
+                                    @article.ReadTime
+                                </div>
+                            </div>
+                            <h3 class="text-lg font-bold mb-2 line-clamp-2">@article.Title</h3>
+                            <p class="text-gray-400 text-sm mb-4 line-clamp-3">@article.Excerpt</p>
+                            <div class="flex items-center justify-between">
+                                <div class="text-sm text-gray-500">
+                                    Por @article.Author • @article.Date
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="text-gray-400 hover:text-yellow-400 transition-colors">
+                                        <Icon Name="Bookmark" Class="h-4 w-4" />
+                                    </button>
+                                    <button class="text-gray-400 hover:text-green-400 transition-colors">
+                                        <Icon Name="Share2" Class="h-4 w-4" />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </FadeIn>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private record NewsArticle(
+        int Id,
+        string Title,
+        string Excerpt,
+        string Image,
+        string Author,
+        string Date,
+        string Category,
+        string ReadTime,
+        string Views,
+        string? Url = null);
+
+    private static readonly NewsArticle[] Articles =
+    [
+        new(
+            Id: 1,
+            Title: "Blasphemous 2 Recibe DLC Gratuito con Personajes de Otro Indie Español",
+            Excerpt: "El RPG táctico Prelude Dark Pain incorpora personajes del universo Blasphemous en una expansión gratuita que celebra el talento indie nacional...",
+            Image: "https://img.asmedia.epimg.net/resizer/v2/626QLWTBRVF4NIALYAXXN2HRZI.jpg?auth=01a4a337bd380b07361a21ffe6b66e9f96521acfec2b06b5c5cdcf8f2f3f49c8&width=1472&height=828&smart=true",
+            Author: "IndiePulse",
+            Date: "20 Jul 2025",
+            Category: "indie",
+            ReadTime: "5 min",
+            Views: "92K",
+            Url: "https://vandal.elespanol.com/noticia/1350774414/blasphemous-2-recibira-la-expansion-masiva-mea-culpa-junto-al-nueva-partida-gratuito-y-otras-mejoras-en-halloween"),
+        new(
+            Id: 2,
+            Title: "Undertale: El Indie Legendario Vuelve con Descuento Especial en Steam",
+            Excerpt: "El clásico de Toby Fox regresa con un 75% de descuento por tiempo limitado, celebrando su impacto en la industria independiente...",
+            Image: "https://www.nintendo.com/eu/media/images/10_share_images/games_15/nintendo_switch_download_software_1/H2x1_NSwitchDS_Undertale_image1600w.jpg",
+            Author: "RetroIndie",
+            Date: "19 Jul 2025",
+            Category: "indie",
+            ReadTime: "6 min",
+            Views: "105K"),
+        new(
+            Id: 3,
+            Title: "Premios Iris Games 2025: El Gran Escaparate del Talento Indie Español",
+            Excerpt: "Los premios Indie del videojuego se transforman para ser aún más grandes y quedan pocos días para inscribir tu proyecto...",
+            Image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRt9MhrATf8vPDGbWwR9u_mcf29fHrX78ebfQ&s",
+            Author: "DevScene",
+            Date: "18 Jul 2025",
+            Category: "event",
+            ReadTime: "4 min",
+            Views: "73K"),
+        new(
+            Id: 4,
+            Title: "Nintendo Switch Sigue Apostando por Indies: Nuevos Lanzamientos en Agosto",
+            Excerpt: "El último Nintendo Direct destaca títulos independientes como Sea of Stars, Little Kitty Big City y más joyas para Switch...",
+            Image: "https://www.nintendo.com/eu/media/images/10_share_images/news_9/2024/august_34/2x1_NSwitch_UpcomingGamesAugust_ES_es.jpg",
+            Author: "IndieDirect",
+            Date: "17 Jul 2025",
+            Category: "nintendo",
+            ReadTime: "9 min",
+            Views: "148K"),
+        new(
+            Id: 5,
+            Title: "Steam Indie Fest 2025: Descuentos de Hasta 90% en Títulos Independientes",
+            Excerpt: "La venta especial de Steam celebra el talento indie con rebajas en juegos como Hollow Knight, Stardew Valley y Hades...",
+            Image: "https://i.ytimg.com/vi/IPTrEsa859o/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLCvKD8ahXfbVqSA24SIpRN3pJ_TtA",
+            Author: "IndieDeals",
+            Date: "16 Jul 2025",
+            Category: "deals",
+            ReadTime: "6 min",
+            Views: "217K"),
+    ];
+
+    private static readonly NewsArticle Featured = Articles[0];
+    private static readonly NewsArticle[] Rest = Articles.Skip(1).ToArray();
+}

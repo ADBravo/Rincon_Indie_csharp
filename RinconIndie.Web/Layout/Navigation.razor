@@ -1,0 +1,238 @@
+@using Microsoft.AspNetCore.Components.Routing
+@implements IDisposable
+@inject NavigationManager Nav
+@inject SessionState Session
+@inject AuthService Auth
+
+<nav class="fixed w-full z-50 bg-gray-900/95 backdrop-blur-lg shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+
+            @* Logo *@
+            <a href="/" class="flex items-center space-x-2">
+                <Icon Name="Gamepad2" Class="h-8 w-8 text-purple-500" />
+                <span class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    El Rincon Indie
+                </span>
+            </a>
+
+            @* Menú de escritorio *@
+            <div class="hidden md:flex items-center space-x-8">
+
+                @foreach (var item in PublicItems)
+                {
+                    <a href="@item.Path"
+                       class="capitalize transition-all duration-300 hover:text-purple-400 @(IsActive(item.Path) ? "text-purple-400 font-semibold" : "text-gray-300 hover:scale-105")">
+                        @item.Label
+                    </a>
+                }
+
+                @if (isAuthenticated)
+                {
+                    foreach (var item in ProtectedItems)
+                    {
+                        <a href="@item.Path"
+                           class="capitalize transition-all duration-300 hover:text-purple-400 flex items-center @(IsActive(item.Path) ? "text-purple-400 font-semibold" : "text-gray-300 hover:scale-105")">
+                            @if (item.Icon is not null)
+                            {
+                                <Icon Name="@item.Icon" Class="h-4 w-4 mr-1" />
+                            }
+                            @item.Label
+                        </a>
+                    }
+                }
+
+                @if (!isAuthenticated)
+                {
+                    <div class="flex items-center space-x-4">
+                        <a href="/login" class="text-gray-300 hover:text-purple-400 transition-colors">
+                            Iniciar Sesión
+                        </a>
+                        <a href="/register"
+                           class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 px-4 py-2 rounded-lg transition-all duration-300">
+                            Registro
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="relative">
+                        <button @onclick="() => showUserMenu = !showUserMenu"
+                                class="flex items-center space-x-2 bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded-lg transition-colors">
+                            <div class="w-8 h-8 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center">
+                                <span class="text-white font-bold text-sm">@Initial</span>
+                            </div>
+                            <span class="text-white">@username</span>
+                        </button>
+
+                        @if (showUserMenu)
+                        {
+                            <div @onclick="CloseMenus"
+                                 class="absolute right-0 mt-2 w-48 bg-gray-800 rounded-lg shadow-lg border border-gray-700 py-2">
+                                <a href="/profile"
+                                   class="flex items-center px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-700 transition-colors">
+                                    <Icon Name="User" Class="h-4 w-4 mr-2" />
+                                    Mi Perfil
+                                </a>
+                                <hr class="border-gray-700 my-1" />
+                                <button @onclick="Logout"
+                                        class="flex items-center w-full px-4 py-2 text-gray-300 hover:text-red-400 hover:bg-gray-700 transition-colors">
+                                    <Icon Name="LogOut" Class="h-4 w-4 mr-2" />
+                                    Cerrar Sesión
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            @* Botón del menú móvil *@
+            <button @onclick="() => isMenuOpen = !isMenuOpen" class="md:hidden text-white">
+                <Icon Name="@(isMenuOpen ? "X" : "Menu")" Class="h-6 w-6" />
+            </button>
+        </div>
+    </div>
+
+    @* Menú móvil *@
+    @if (isMenuOpen)
+    {
+        <div @onclick="CloseMenus" class="md:hidden bg-gray-900/95 backdrop-blur-lg">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+
+                @foreach (var item in PublicItems)
+                {
+                    <a href="@item.Path"
+                       class="block px-3 py-2 capitalize transition-colors @(IsActive(item.Path) ? "text-purple-400 font-semibold" : "text-white hover:text-purple-400")">
+                        @item.Label
+                    </a>
+                }
+
+                @if (isAuthenticated)
+                {
+                    foreach (var item in ProtectedItems)
+                    {
+                        <a href="@item.Path"
+                           class="flex items-center px-3 py-2 capitalize transition-colors @(IsActive(item.Path) ? "text-purple-400 font-semibold" : "text-white hover:text-purple-400")">
+                            @if (item.Icon is not null)
+                            {
+                                <Icon Name="@item.Icon" Class="h-4 w-4 mr-2" />
+                            }
+                            @item.Label
+                        </a>
+                    }
+                }
+
+                <div class="border-t border-gray-700 pt-3 mt-3">
+                    @if (!isAuthenticated)
+                    {
+                        <div class="space-y-2">
+                            <a href="/login" class="block px-3 py-2 text-white hover:text-purple-400 transition-colors">
+                                Iniciar Sesión
+                            </a>
+                            <a href="/register"
+                               class="block px-3 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg mx-3">
+                                Registro
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="space-y-2">
+                            <div class="flex items-center px-3 py-2">
+                                <div class="w-8 h-8 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-white font-bold text-sm">@Initial</span>
+                                </div>
+                                <span class="text-white font-semibold">@username</span>
+                            </div>
+                            <a href="/profile" class="flex items-center px-3 py-2 text-white hover:text-purple-400 transition-colors">
+                                <Icon Name="User" Class="h-4 w-4 mr-2" />
+                                Mi Perfil
+                            </a>
+                            <button @onclick="Logout"
+                                    class="flex items-center w-full px-3 py-2 text-white hover:text-red-400 transition-colors">
+                                <Icon Name="LogOut" Class="h-4 w-4 mr-2" />
+                                Cerrar Sesión
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</nav>
+
+@code {
+    private record NavItem(string Label, string Path, string? Icon = null);
+
+    private static readonly NavItem[] PublicItems =
+    [
+        new("home", "/")
+    ];
+
+    private static readonly NavItem[] ProtectedItems =
+    [
+        new("Reviews", "/reviews"),
+        new("Noticias", "/news"),
+        new("Guías", "/guides"),
+        new("Comunidad", "/community"),
+        new("IA Gaming", "/ai", "Brain"),
+        new("Contáctanos", "/contact")
+    ];
+
+    // Estado real de la sesión (viene de SessionState)
+    private bool isAuthenticated => Session.IsAuthenticated;
+    private string username => Session.User?.Username ?? "";
+
+    private bool isMenuOpen;
+    private bool showUserMenu;
+
+    private string Initial => string.IsNullOrEmpty(username) ? "" : username[..1].ToUpperInvariant();
+
+    private string CurrentPath
+    {
+        get
+        {
+            var relative = Nav.ToBaseRelativePath(Nav.Uri);
+            var cut = relative.IndexOfAny(['?', '#']);
+            if (cut >= 0) relative = relative[..cut];
+            return "/" + relative.TrimEnd('/');
+        }
+    }
+
+    private bool IsActive(string path) => CurrentPath == path;
+
+    private void CloseMenus()
+    {
+        isMenuOpen = false;
+        showUserMenu = false;
+    }
+
+    private async Task Logout()
+    {
+        await Auth.LogoutAsync();
+        CloseMenus();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+        Session.Changed += OnSessionChanged;
+
+        // Carga la sesión guardada en el navegador (si la hay) antes de mostrar los botones.
+        await Session.InitializeAsync();
+    }
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        CloseMenus();
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        Session.Changed -= OnSessionChanged;
+    }
+}
