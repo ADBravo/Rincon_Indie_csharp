@@ -51,8 +51,8 @@ cd "ruta\a\Rincon_Indie_csharp-backend"
 dotnet run --project RinconIndie.Api --launch-profile https
 
 # Terminal 2: el front
-cd "ruta\a\Rincon_Indie_csharp-frontend\RinconIndie.Web"
-dotnet run
+cd "ruta\a\Rincon_Indie_csharp-frontend"
+dotnet run --project RinconIndie.Web
 ```
 
 Abre `http://localhost:5277`. Los detalles de cada paso están más abajo.
