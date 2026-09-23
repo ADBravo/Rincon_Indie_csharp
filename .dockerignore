@@ -1,0 +1,54 @@
+# =============================================================================
+# Control de versiones y entornos
+# =============================================================================
+.git
+.gitignore
+.gitattributes
+.github
+.vs
+.vscode
+.idea
+
+# =============================================================================
+# Secretos de desarrollo — no entran al contexto de build
+# NOTA: appsettings.Production.json y firebase-credentials.json SÍ entran:
+# es la estrategia "secrets horneados" elegida para esta VM personal
+# (ambos están gitignoreados, nunca llegan al repo de GitHub)
+# =============================================================================
+**/appsettings.Development.json
+**/appsettings.*.local.json
+**/firebase-adminsdk*.json
+
+# =============================================================================
+# Proyectos que NO se publican en la imagen
+# =============================================================================
+RinconIndie.Api.IntegrationTests/
+RinconIndie.Application.Tests/
+RinconIndie.Infrastructure.Tests/
+RinconIndie.Scripts/
+
+# =============================================================================
+# Artefactos de build
+# =============================================================================
+**/bin/
+**/obj/
+**/out/
+publish/
+**/*.user
+
+# =============================================================================
+# Archivos subidos por usuarios (van en un volumen, no en la imagen)
+# EXCEPCIÓN: img1.jpg e img2.jpg las usa SeedDatabase — sí van en la imagen
+# (misma lógica de excepciones que .gitignore)
+# =============================================================================
+RinconIndie.Api/uploads/*
+!RinconIndie.Api/uploads/img1.jpg
+!RinconIndie.Api/uploads/img2.jpg
+
+# =============================================================================
+# Varios
+# =============================================================================
+**/*.md
+Dockerfile*
+docker-compose*.yml
+.dockerignore

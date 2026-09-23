@@ -26,6 +26,7 @@ publish/
 
 ## ===== Secretos y configuración local =====
 appsettings.Development.json
+appsettings.Production.json
 appsettings.*.local.json
 
 ## Credenciales de Firebase (Service Account) — NUNCA se sube al repositorio
