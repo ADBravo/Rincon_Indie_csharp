@@ -1,4 +1,4 @@
-name: Deploy frontend a Azure Static Web Apps
+name: Deploy frontend a Netlify
 
 # Se ejecuta en cada push a la rama frontend (y manualmente desde la pestaña Actions).
 on:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -22,13 +22,10 @@ jobs:
       - name: Publish
         run: dotnet publish RinconIndie.Web/RinconIndie.Web.csproj -c Release -o publish
 
-      # Sube los archivos estáticos a Azure Static Web Apps.
-      # El token vive en el secret del repo: AZURE_STATIC_WEB_APPS_API_TOKEN_FRONTEND
-      - name: Deploy
-        uses: Azure/static-web-apps-deploy@v1
-        with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_FRONTEND }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          action: upload
-          app_location: publish/wwwroot
-          skip_app_build: true
+      # Sube los archivos estáticos a Netlify (producción).
+      # Requiere 2 secrets en el repo: NETLIFY_AUTH_TOKEN y NETLIFY_SITE_ID
+      - name: Deploy a Netlify
+        run: npx netlify-cli@latest deploy --dir publish/wwwroot --prod --message "Deploy desde GitHub Actions"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
