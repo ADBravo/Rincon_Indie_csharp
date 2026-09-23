@@ -21,9 +21,18 @@ dotnet watch run --project RinconIndie.Api --launch-profile https
 ```
 
 📎 El servidor corre en `http://localhost:5238` (o el valor configurado en `launchSettings.json`).
-📎 Requiere configurar `Firebase:ProjectId` en `appsettings.json`, el archivo de credenciales (`firebase-credentials.json`) en la raíz de `RinconIndie.Api`, y `Jwt:Secret`, `Email:User`, `Email:Password`, `Gemini:ApiKey` vía `dotnet user-secrets`.
 📎 No hay migraciones que correr — Firestore crea las colecciones (`visits`, `users`, `comments`) automáticamente al guardar el primer documento en cada una.
 📎 Documentación OpenAPI disponible en `http://localhost:5238/openapi/v1.json` (solo en desarrollo).
+
+### 🔑 Configuración de desarrollo (`appsettings.Development.json`)
+
+> ⚠️ **Este archivo NO viene en el repositorio** (está en `.gitignore` porque contiene secretos) — **hay que crearlo a mano** la primera vez que se clona el proyecto. Ambos perfiles de `launchSettings.json` arrancan con `ASPNETCORE_ENVIRONMENT=Development`, así que .NET lo carga automáticamente en local (y `appsettings.json` sirve como plantilla con los campos vacíos).
+
+Crea `RinconIndie.Api/appsettings.Development.json` usando la estructura de `RinconIndie.Api/appsettings.json`
+
+📎 Valores requeridos: `Firebase:ProjectId`, `Jwt:Secret`, `Email:User`, `Email:Password` y `Gemini:ApiKey` — el resto puede quedar como en la plantilla.
+📎 Además del JSON, se necesita el archivo de credenciales `firebase-credentials.json` (Service Account de Firebase) en la raíz de `RinconIndie.Api` — también está gitignoreado.
+📎 `Cors:AllowedOrigins` vacío = permite cualquier origen (solo para desarrollo).
 
 ---
 
@@ -464,7 +473,7 @@ dotnet watch run --project RinconIndie.Api --launch-profile https
 }
 ```
 
-📎 Consume la API REST de Gemini (`gemini-2.5-flash-lite` por defecto, configurable en `appsettings.json`) vía `HttpClient` tipado.
+📎 Consume la API REST de Gemini vía `HttpClient` tipado. El modelo se toma **únicamente** de `Gemini:Model` en `appsettings.json` (actualmente `gemini-3.5-flash-lite`, el sucesor económico de `gemini-2.5-flash-lite`) — no hay ningún modelo hardcodeado en el código: cambiar esa línea cambia el modelo que se usa.
 📎 La respuesta se sanitiza en el backend (se eliminan asteriscos/Markdown), sin depender únicamente del prompt.
 📎 Rate Limiting: 10 requests por 1 minuto por IP.
 ⚠️ `400` si `query` está vacío. `500` ("Error al procesar la pregunta con la IA.") si Gemini no responde o devuelve un formato inesperado.
