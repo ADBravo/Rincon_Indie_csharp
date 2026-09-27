@@ -1,0 +1,83 @@
+## ===== .NET =====
+bin/
+obj/
+out/
+
+## Archivos de usuario de Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Resultados de test
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+
+## Publicación / artefactos de build
+publish/
+*.pubxml
+*.pubxml.user
+*.pubxml.user
+
+## ===== Secretos y configuración local =====
+appsettings.Development.json
+appsettings.Production.json
+appsettings.*.local.json
+
+## Credenciales de Firebase (Service Account) — NUNCA se sube al repositorio
+firebase-credentials.json
+*firebase-adminsdk*.json
+
+## ===== Archivos subidos por los usuarios =====
+uploads/*
+!uploads/
+!uploads/img1.jpg
+!uploads/img2.jpg
+
+## ===== Sistema operativo =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+## ===== NuGet =====
+*.nupkg
+*.snupkg
+**/[Pp]ackages/**
+!**/[Pp]ackages/build/
+
+## ===== Rider / ReSharper =====
+_ReSharper*/
+*.DotSettings.user
+*.DotSettings
+
+## ===== JetBrains =====
+.idea/*.sln
+.idea/*.iml
+.idea/**/*.xml
+.idea/**/*.iml
+.idea/**/dataSources/
+.idea/**/dataSources.ids
+
+## ===== Cobertura de código =====
+coverage*/
+*.html
+lcov.info
+
+## ===== Reqnroll (BDD) — archivos generados en build =====
+**/*.feature.cs
+
+## ===== Reportes de pruebas de rendimiento (NBomber) =====
+reports/
+
+## ===== Logs =====
+*.log
+logs/
+
+## ===== User secrets (en desarrollo) =====
+**/Properties/serviceDependencies.json
+**/Properties/serviceDependencies.local.json

@@ -1,0 +1,12 @@
+<Solution>
+  <Project Path="RinconIndie.Api.IntegrationTests/RinconIndie.Api.IntegrationTests.csproj" />
+  <Project Path="RinconIndie.Api/RinconIndie.Api.csproj" />
+  <Project Path="RinconIndie.Application.Tests/RinconIndie.Application.Tests.csproj" />
+  <Project Path="RinconIndie.Application/RinconIndie.Application.csproj" />
+  <Project Path="RinconIndie.BddTests/RinconIndie.BddTests.csproj" />
+  <Project Path="RinconIndie.Domain/RinconIndie.Domain.csproj" />
+  <Project Path="RinconIndie.Infrastructure.Tests/RinconIndie.Infrastructure.Tests.csproj" />
+  <Project Path="RinconIndie.Infrastructure/RinconIndie.Infrastructure.csproj" />
+  <Project Path="RinconIndie.PerformanceTests/RinconIndie.PerformanceTests.csproj" />
+  <Project Path="RinconIndie.Scripts/RinconIndie.Scripts.csproj" />
+</Solution>
