@@ -162,10 +162,10 @@ El módulo que más se aleja de un CRUD tradicional: consume la **API de Google 
 |---|---|---|
 | **Índice de pruebas** | [`TESTING.md`](TESTING.md) | Mapa de los 7 niveles de prueba: qué valida cada uno, comandos y links |
 | **API — endpoints** | [`RinconIndie.Api/README.md`](RinconIndie.Api/README.md) | Todos los endpoints, request/response de ejemplo, códigos de error |
-| **Frontend** | `README.md` (rama `frontend`) | Instalación, rutas, sesión, estructura y solución de problemas |
+| **Frontend** | [`README.md` (rama `frontend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/frontend/README.md) | Instalación, rutas, sesión, estructura y solución de problemas |
 | **Despliegue backend (Docker)** | [`DEPLOY_DOCKER.md`](DEPLOY_DOCKER.md) | Guía completa de Docker en VM Linux |
 | **Despliegue backend (túnel)** | [`DEPLOY_TUNNEL_CLOUDFLARE.md`](DEPLOY_TUNNEL_CLOUDFLARE.md) | Cómo está expuesta la API hoy (quick tunnel, URL efímera) |
-| **Despliegue frontend** | `DEPLOY_FRONTEND_NETLIFY.md` (rama `frontend`) | Evidencia del proceso: opciones evaluadas, intentos y lecciones |
+| **Despliegue frontend** | [`DEPLOY_FRONTEND_NETLIFY.md` (rama `frontend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/frontend/DEPLOY_FRONTEND_NETLIFY.md) | Evidencia del proceso: opciones evaluadas, intentos y lecciones |
 | **Tests detallados** | [`TESTING_APPLICATION.md`](RinconIndie.Application.Tests/TESTING_APPLICATION.md) · [`TESTING_INFRASTRUCTURE.md`](RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md) · [`TESTING_API_INTEGRACION.md`](RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md) · [`ACCEPTANCE_TESTS.md`](RinconIndie.Api.IntegrationTests/ACCEPTANCE_TESTS.md) | Cómo correr y qué valida cada suite |
 | **Pruebas exploratorias** | [`TESTING_EXPLORATORIO.md`](TESTING_EXPLORATORIO.md) | Bitácora SBTM: charters, hallazgos, acciones correctivas |
 | **Desviaciones** | [`DESVIACIONES_ESTANDAR.md`](DESVIACIONES_ESTANDAR.md) | Justificación técnica de desviaciones del estándar de entrega |
