@@ -1,0 +1,60 @@
+name: CI Backend
+
+on:
+  push:
+    branches: [main, master, backend]
+  pull_request:
+    branches: [main, master, backend]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build Release + Suite de pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restaurar dependencias
+        run: dotnet restore
+
+      - name: Compilar en Release (TreatWarningsAsErrors activo)
+        run: dotnet build -c Release --no-restore
+
+      # El documento exige la suite de humo como paso propio y filtrable:
+      # son pocas, rápidas y cortan el pipeline primero si lo esencial falla.
+      - name: Pruebas de humo (Category=Smoke)
+        run: dotnet test RinconIndie.Api.IntegrationTests -c Release --no-build --filter "Category=Smoke"
+
+      - name: Pruebas unitarias e integración con cobertura (coverlet)
+        run: |
+          dotnet test RinconIndie.Application.Tests -c Release --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
+          dotnet test RinconIndie.Infrastructure.Tests -c Release --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
+          dotnet test RinconIndie.Api.IntegrationTests -c Release --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
+
+      - name: Pruebas BDD (Reqnroll — Gherkin)
+        run: dotnet test RinconIndie.BddTests -c Release --no-build
+
+      - name: Generar reporte de cobertura (ReportGenerator)
+        run: |
+          dotnet tool restore
+          dotnet reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"TestResults/CoverageReport" -reporttypes:"Html;TextSummary" -assemblyfilters:"-*.Tests;-RinconIndie.Scripts"
+
+      - name: Publicar reporte de cobertura (artefacto)
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: TestResults/CoverageReport
+          if-no-files-found: error
+
+      - name: Publicar reporte BDD en HTML (artefacto)
+        uses: actions/upload-artifact@v4
+        with:
+          name: bdd-report
+          path: "**/bdd_report.html"
+          if-no-files-found: error

@@ -68,6 +68,9 @@ coverage*/
 *.html
 lcov.info
 
+## ===== Reqnroll (BDD) — archivos generados en build =====
+**/*.feature.cs
+
 ## ===== Logs =====
 *.log
 logs/
