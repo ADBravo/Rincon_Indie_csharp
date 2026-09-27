@@ -154,3 +154,7 @@ RinconIndie.Scripts/                     →  Scripts de consola (seed, clear, e
 | **Tests Infrastructure** | `RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md` | Unit tests de la capa Infrastructure (servicio Gemini, anti prompt injection) |
 | **Tests API** | `RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md` | Tests de integración + Smoke Tests del API |
 | **Tests Acceptance** | `RinconIndie.Api.IntegrationTests/ACCEPTANCE_TESTS.md` | Historias de usuario automatizadas (criterios + código) |
+| **Tests BDD** | `RinconIndie.BddTests/` | Escenarios Gherkin (Reqnroll) de las 6 historias de usuario; reporte HTML con el formatter nativo |
+| **Tests Performance** | `RinconIndie.PerformanceTests/` | Pruebas de carga NBomber (50 RPS, P95/P99, SLA); reporte HTML en `reports/` |
+| **Pruebas Exploratorias** | `TESTING_EXPLORATORIO.md` | Bitácora SBTM: charters, hallazgos clasificados y acciones correctivas |
+| **Desviaciones** | `DESVIACIONES_ESTANDAR.md` | Justificación técnica de las desviaciones respecto al estándar de entrega |
