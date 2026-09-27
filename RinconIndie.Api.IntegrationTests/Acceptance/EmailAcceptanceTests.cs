@@ -37,14 +37,15 @@ public class EmailAcceptanceTests : IClassFixture<CustomWebApplicationFactory>
     [Fact]
     public async Task Visitor_CanSubmitContactForm_AndTheApplicationAttemptsToSendTheEmail()
     {
-        // Given — el servicio de correo no ha enviado nada
-        var attemptsBefore = EmailFake.ContactMessagesSent;
+        // Given — el servicio de correo no ha enviado nada para este escenario:
+        // email único como marca inconfundible en el registro process-wide.
+        var email = $"acceptance-contacto-{Guid.NewGuid():N}@example.com";
 
         // When — envío el formulario de contacto con datos válidos
         var response = await _client.PostAsJsonAsync("/api/email/send", new
         {
             name = "Visita de Acceptance",
-            email = "visitante@example.com",
+            email,
             subject = "Sugerencia para el blog",
             message = "Me encanta la sección de roguelikes, saludos.",
         });
@@ -52,9 +53,13 @@ public class EmailAcceptanceTests : IClassFixture<CustomWebApplicationFactory>
         // Then — la operación es aceptada
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        // And — la aplicación realmente intentó enviar el correo
-        // (una invocación más al servicio; en producción sería MailKit,
-        // aquí es el fake que no envía nada)
-        EmailFake.ContactMessagesSent.Should().Be(attemptsBefore + 1);
+        // And — la aplicación realmente intentó enviar el correo: se busca el
+        // email único en el registro process-wide (la instancia que atiende la
+        // petición puede no ser la observada vía factory.Services bajo
+        // ejecución paralela; los contadores de instancia no son fiables aquí).
+        lock (FakeEmailService.ContactEmailsSent)
+        {
+            FakeEmailService.ContactEmailsSent.Should().Contain(email);
+        }
     }
 }
