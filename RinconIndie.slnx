@@ -7,5 +7,6 @@
   <Project Path="RinconIndie.Domain/RinconIndie.Domain.csproj" />
   <Project Path="RinconIndie.Infrastructure.Tests/RinconIndie.Infrastructure.Tests.csproj" />
   <Project Path="RinconIndie.Infrastructure/RinconIndie.Infrastructure.csproj" />
+  <Project Path="RinconIndie.PerformanceTests/RinconIndie.PerformanceTests.csproj" />
   <Project Path="RinconIndie.Scripts/RinconIndie.Scripts.csproj" />
 </Solution>

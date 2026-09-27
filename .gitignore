@@ -71,6 +71,9 @@ lcov.info
 ## ===== Reqnroll (BDD) — archivos generados en build =====
 **/*.feature.cs
 
+## ===== Reportes de pruebas de rendimiento (NBomber) =====
+reports/
+
 ## ===== Logs =====
 *.log
 logs/
