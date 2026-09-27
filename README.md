@@ -138,8 +138,8 @@ El módulo que más se aleja de un CRUD tradicional: consume la **API de Google 
 | Parte | Estado | Dónde |
 |---|:-:|---|
 | 🎨 Frontend | ✅ **En línea** | [rincon-indie-webapp.netlify.app](https://rincon-indie-webapp.netlify.app) — deploy automático con GitHub Actions en cada push a `frontend` |
-| 🧠 Backend | 🐳 Listo | `Dockerfile` multi-stage para VM Linux; volumen persistente para las imágenes subidas |
-| 🔗 Conexión | ⏳ Pendiente | Apuntar `ApiBaseUrl` del front a la URL pública del backend + CORS restringido a producción |
+| 🧠 Backend | ✅ **En línea** | Docker en VM Linux, expuesto vía túnel de Cloudflare — ver [`DEPLOY_TUNNEL_CLOUDFLARE.md` (rama `backend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/DEPLOY_TUNNEL_CLOUDFLARE.md); la URL es efímera |
+| 🔗 Conexión | ✅ **Activa** | `ApiBaseUrl` del front apunta al túnel; pendiente a futuro: dominio propio + CORS restringido |
 
 ---
 
@@ -150,6 +150,8 @@ El módulo que más se aleja de un CRUD tradicional: consume la **API de Google 
 | `RinconIndie.Application.Tests` | Handlers y validadores (unit) |
 | `RinconIndie.Infrastructure.Tests` | Servicios externos: Gemini, anti prompt injection, sanitización (unit) |
 | `RinconIndie.Api.IntegrationTests` | Endpoints completos + smoke tests + historias de usuario automatizadas |
+| `RinconIndie.BddTests` | Escenarios Gherkin (Reqnroll) de las historias de usuario |
+| `RinconIndie.PerformanceTests` | Carga NBomber (50 RPS, P95/P99, SLA) |
 | `RinconIndie.Scripts` | Seed de datos, limpieza de DB, generación de JWT secret |
 
 ---
@@ -158,13 +160,18 @@ El módulo que más se aleja de un CRUD tradicional: consume la **API de Google 
 
 | Documento | Dónde vive | Qué contiene |
 |---|---|---|
-| **API — endpoints** | `RinconIndie.Api/README.md` (rama `backend`) | Todos los endpoints, request/response de ejemplo, códigos de error |
-| **Frontend** | `README.md` (rama `frontend`) | Instalación, rutas, sesión, estructura y solución de problemas |
-| **Despliegue backend** | `DEPLOY_DOCKER.md` | Guía completa de Docker en VM Linux |
-| **Despliegue frontend** | `DEPLOY_FRONTEND_NETLIFY.md` | Evidencia del proceso: opciones evaluadas, intentos y lecciones |
-| **Tests** | `TESTING_*.md` y `ACCEPTANCE_TESTS.md` | Cómo correr cada suite de tests |
+| **Índice de pruebas** | [`TESTING.md` (rama `backend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/TESTING.md) | Mapa de los 7 niveles de prueba: qué valida cada uno, comandos y links |
+| **API — endpoints** | [`RinconIndie.Api/README.md` (rama `backend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/RinconIndie.Api/README.md) | Todos los endpoints, request/response de ejemplo, códigos de error |
+| **Frontend** | [`README.md` (rama `frontend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/frontend/README.md) | Instalación, rutas, sesión, estructura y solución de problemas |
+| **Despliegue backend (Docker)** | [`DEPLOY_DOCKER.md` (rama `backend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/DEPLOY_DOCKER.md) | Guía completa de Docker en VM Linux |
+| **Despliegue backend (túnel)** | [`DEPLOY_TUNNEL_CLOUDFLARE.md` (rama `backend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/DEPLOY_TUNNEL_CLOUDFLARE.md) | Cómo está expuesta la API hoy (quick tunnel, URL efímera) |
+| **Despliegue frontend** | [`DEPLOY_FRONTEND_NETLIFY.md` (rama `frontend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/frontend/DEPLOY_FRONTEND_NETLIFY.md) | Evidencia del proceso: opciones evaluadas, intentos y lecciones |
+| **Tests detallados** | [`TESTING_APPLICATION.md`](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/RinconIndie.Application.Tests/TESTING_APPLICATION.md) · [`TESTING_INFRASTRUCTURE.md`](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md) · [`TESTING_API_INTEGRACION.md`](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md) · [`ACCEPTANCE_TESTS.md`](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/RinconIndie.Api.IntegrationTests/ACCEPTANCE_TESTS.md) | Cómo correr y qué valida cada suite |
+| **Pruebas exploratorias** | [`TESTING_EXPLORATORIO.md` (rama `backend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/TESTING_EXPLORATORIO.md) | Bitácora SBTM: charters, hallazgos, acciones correctivas |
+| **Desviaciones** | [`DESVIACIONES_ESTANDAR.md` (rama `backend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/DESVIACIONES_ESTANDAR.md) | Justificación técnica de desviaciones del estándar de entrega |
+| **Scripts** | [`SCRIPTS.md` (rama `backend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/backend/RinconIndie.Scripts/SCRIPTS.md) | Seed, clear-database, JWT secret, contador de visitas |
 
-> 📎 El repositorio usa dos ramas: `backend` y `frontend`, una por cada parte del proyecto.
+> 📎 El repositorio usa dos ramas: `backend` y `frontend`, una por cada parte del proyecto. Esta rama `main` es la portada del proyecto.
 
 ---
 
