@@ -153,8 +153,8 @@ TESTING.md                               →  Mapa de todos los niveles de prueb
 | Tests Infrastructure | `RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md` | Unit tests de Infrastructure (Gemini, anti prompt injection) |
 | Tests API | `RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md` | Integración + Smoke Tests |
 | Tests Acceptance | `RinconIndie.Api.IntegrationTests/ACCEPTANCE_TESTS.md` | Historias de usuario automatizadas |
-| Tests BDD | [TESTING.md](TESTING.md) § BDD | Escenarios Gherkin (Reqnroll) en `RinconIndie.BddTests/`, reporte HTML |
-| Tests Performance | [TESTING.md](TESTING.md) § Performance | Pruebas de carga NBomber en `RinconIndie.PerformanceTests/` (50 RPS, P95/P99, SLA) |
+| Tests BDD | [TESTING.md · BDD](TESTING.md#bdd--reqnroll-gherkin-en-español) | Escenarios Gherkin (Reqnroll) en `RinconIndie.BddTests/`, reporte HTML |
+| Tests Performance | [TESTING.md · Performance](TESTING.md#performance--nbomber) | Pruebas de carga NBomber en `RinconIndie.PerformanceTests/` (50 RPS, P95/P99, SLA) |
 | Pruebas Exploratorias | `TESTING_EXPLORATORIO.md` | Bitácora SBTM: charters, hallazgos, acciones correctivas |
 | Desviaciones | `DESVIACIONES_ESTANDAR.md` | Justificación técnica de desviaciones del estándar de entrega |
 | Despliegue Docker | `DEPLOY_DOCKER.md` | Guía de despliegue en VM Linux con Docker |

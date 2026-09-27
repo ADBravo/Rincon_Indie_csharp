@@ -20,8 +20,8 @@ suite automatizada encuentra (y las que sí, nacieron de ahí).
 | Unit — Infrastructure | `RinconIndie.Infrastructure.Tests` | `GeminiIaService` con handler HTTP falso (anti prompt-injection incluido) | `dotnet test RinconIndie.Infrastructure.Tests` | [TESTING_INFRASTRUCTURE.md](RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md) |
 | Integración + Smoke | `RinconIndie.Api.IntegrationTests` | Flujo HTTP completo contra host en memoria con Fakes; humo filtrable con `Category=Smoke` | `dotnet test RinconIndie.Api.IntegrationTests` | [TESTING_API_INTEGRACION.md](RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md) |
 | Acceptance | `RinconIndie.Api.IntegrationTests` (carpeta `Acceptance/`) | Las 6 historias de usuario de punta a punta, comparando datos | `dotnet test --filter Category=Acceptance` | [ACCEPTANCE_TESTS.md](RinconIndie.Api.IntegrationTests/ACCEPTANCE_TESTS.md) |
-| BDD (Reqnroll) | `RinconIndie.BddTests` | Los mismos 6 flujos como escenarios Gherkin en español | `dotnet test RinconIndie.BddTests` | Sección BDD más abajo |
-| Performance (NBomber) | `RinconIndie.PerformanceTests` | Carga 50 RPS en lecturas, flujo de login a 5 RPS; veredicto SLA P95/P99 < 200 ms | `dotnet run --project RinconIndie.PerformanceTests -c Release` | Sección Performance más abajo |
+| BDD (Reqnroll) | `RinconIndie.BddTests` | Los mismos 6 flujos como escenarios Gherkin en español | `dotnet test RinconIndie.BddTests` | [§ BDD](#bdd--reqnroll-gherkin-en-español) |
+| Performance (NBomber) | `RinconIndie.PerformanceTests` | Carga 50 RPS en lecturas, flujo de login a 5 RPS; veredicto SLA P95/P99 < 200 ms | `dotnet run --project RinconIndie.PerformanceTests -c Release` | [§ Performance](#performance--nbomber) |
 | Exploratorio (SBTM) | — (bitácora, no suite) | Hallazgos manuales con charter, hallazgos clasificados y acciones correctivas | — | [TESTING_EXPLORATORIO.md](TESTING_EXPLORATORIO.md) |
 
 ## Correr todo en local

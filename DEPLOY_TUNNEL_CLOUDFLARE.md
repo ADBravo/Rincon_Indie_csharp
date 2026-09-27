@@ -72,6 +72,8 @@ Si el frontend va a vivir en producción de verdad, hay dos caminos:
 En cualquiera de los dos casos, actualizar después `Cors:AllowedOrigins` del backend con el
 dominio real del frontend (hoy vacío = cualquier origen).
 
+Ver también la sección [HTTPS](DEPLOY_DOCKER.md#https) de la guía de Docker.
+
 ## Registro histórico
 
 | Fecha | Evento |
