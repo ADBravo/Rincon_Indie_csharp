@@ -25,7 +25,17 @@
 RinconIndie.Api.IntegrationTests/
 RinconIndie.Application.Tests/
 RinconIndie.Infrastructure.Tests/
+RinconIndie.BddTests/
+RinconIndie.PerformanceTests/
 RinconIndie.Scripts/
+
+# =============================================================================
+# Resultados de pruebas locales (cobertura, BDD, NBomber) — solo contaminan
+# el contexto de build; nunca forman parte de la imagen
+# =============================================================================
+TestResults/
+reports/
+**/*.log
 
 # =============================================================================
 # Artefactos de build

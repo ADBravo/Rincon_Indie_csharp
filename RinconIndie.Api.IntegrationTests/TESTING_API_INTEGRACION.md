@@ -1,38 +1,35 @@
-# 🧪 Testing de Integración del API — Integration Tests
+# Testing de integración del API
 
-Tests de integración del proyecto `RinconIndie.Api`, que validan el **flujo completo HTTP** de cada endpoint: desde la petición del cliente hasta la respuesta del servidor, pasando por autenticación, middleware, validación y handlers.
+Tests de integración del proyecto `RinconIndie.Api`, que validan el **flujo completo HTTP**
+de cada endpoint: desde la petición del cliente hasta la respuesta del servidor, pasando por
+autenticación, middleware, validación y handlers.
 
----
-
-## ⚙️ Requisitos
+## Requisitos
 
 ```bash
 dotnet restore
 ```
 
-> 📌 **No se necesita Firestore, ni Gmail, ni API key de Gemini.** Todos los servicios externos se reemplazan por Fakes en memoria.
+No se necesita Firestore, ni Gmail, ni API key de Gemini. Todos los servicios externos se
+reemplazan por Fakes en memoria.
 
----
-
-## 🚀 Cómo ejecutar
+## Cómo ejecutar
 
 ```bash
-# Ejecutar todos los tests de integración
+# Todos los tests de integración
 dotnet test RinconIndie.Api.IntegrationTests
 
-# Ejecutar SOLO los Smoke Tests (útil como primer paso en CI/CD)
+# Solo los Smoke Tests (útil como primer paso en CI/CD)
 dotnet test --filter Category=Smoke
 
-# Ejecutar tests de un módulo específico (ej: solo Users)
+# Tests de un módulo específico (ej: solo Users)
 dotnet test RinconIndie.Api.IntegrationTests --filter "FullyQualifiedName~UserEndpoints"
 
-# Ver resultado detallado
+# Resultado detallado
 dotnet test RinconIndie.Api.IntegrationTests --verbosity normal
 ```
 
----
-
-## 📁 Estructura del proyecto
+## Estructura del proyecto
 
 ```
 RinconIndie.Api.IntegrationTests/
@@ -60,25 +57,23 @@ RinconIndie.Api.IntegrationTests/
     └── EmailAcceptanceTests.cs           ← Historia: formulario de contacto
 ```
 
-**Total: 17 archivos de código** (7 infraestructura + 6 tests de endpoints/smoke + 4 acceptance). Las historias de usuario están documentadas en [ACCEPTANCE_TESTS.md](ACCEPTANCE_TESTS.md).
+Total: 17 archivos de código (7 infraestructura + 6 tests de endpoints/smoke + 4 acceptance).
+Las historias de usuario están documentadas en [ACCEPTANCE_TESTS.md](ACCEPTANCE_TESTS.md).
 
----
+## Stack de testing
 
-## 🧰 Stack de testing
+| Paquete | Versión | Propósito |
+|---|---|---|
+| `xunit` | 2.9.3 | Framework de testing |
+| `xunit.runner.visualstudio` | 3.1.4 | Integración con `dotnet test` |
+| `FluentAssertions` | 8.10.0 | Aserciones legibles |
+| `Microsoft.AspNetCore.Mvc.Testing` | 10.0.12 | Levanta el servidor web en memoria para tests |
+| `coverlet.collector` | 6.0.4 | Cobertura de código |
 
-| Paquete                           | Versión  | Propósito                                             |
-| --------------------------------- | -------- | ----------------------------------------------------- |
-| `xunit`                           | 2.9.3    | Framework de testing                                  |
-| `xunit.runner.visualstudio`       | 3.1.4    | Integración con `dotnet test`                         |
-| `FluentAssertions`                | 8.10.0   | Aserciones legibles                                   |
-| `Microsoft.AspNetCore.Mvc.Testing`| 10.0.12  | Levanta el servidor web en memoria para tests         |
-| `coverlet.collector`              | 6.0.4    | Cobertura de código                                   |
+## Qué es un test de integración
 
----
-
-## 🧠 ¿Qué es un test de integración?
-
-A diferencia de los **unit tests** (que testean una función aislada), los tests de integración **levantan el servidor web completo** y hacen peticiones HTTP reales:
+A diferencia de los **unit tests** (que testean una función aislada), los tests de
+integración **levantan el servidor web completo** y hacen peticiones HTTP reales:
 
 ```
 Test                              Producción
@@ -93,7 +88,8 @@ HttpClient ──→ [Servidor en       Cliente ──→ [Servidor real
                                              └─────────┘
 ```
 
-**Qué se valida:**
+Qué se valida:
+
 - El **enrutamiento** funciona (`/api/user/register` llega al handler correcto)
 - La **autenticación JWT** bloquea endpoints protegidos
 - El **middleware** de Rate Limiting está configurado (desactivado en Testing)
@@ -101,11 +97,10 @@ HttpClient ──→ [Servidor en       Cliente ──→ [Servidor real
 - La **validación** retorna 400 cuando corresponde
 - Los **handlers** ejecutan la lógica completa con los Fakes
 
----
+## Cómo funciona el CustomWebApplicationFactory
 
-## 🏗️ Cómo funciona el CustomWebApplicationFactory
-
-El componente central es `CustomWebApplicationFactory`, que **reemplaza todos los servicios reales por Fakes**:
+El componente central es `CustomWebApplicationFactory`, que **reemplaza todos los servicios
+reales por Fakes**:
 
 ```csharp
 public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
@@ -139,14 +134,14 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
 }
 ```
 
-**Puntos clave:**
-- `UseEnvironment("Testing")` activa `appsettings.Testing.json` (JWT secret para tests, sin Rate Limiting)
+Puntos clave:
+
+- `UseEnvironment("Testing")` activa `appsettings.Testing.json` (JWT secret para tests, sin
+  Rate Limiting)
 - `RemoveAll` + `AddSingleton` reemplaza cada implementación real por un Fake en memoria
 - Cada test recibe una instancia fresca de la factory → **los tests no comparten datos**
 
----
-
-## 🔬 Los Fakes — reemplazos en memoria
+## Los Fakes — reemplazos en memoria
 
 ### FakeUserRepository
 
@@ -169,7 +164,8 @@ public sealed class FakeUserRepository : IUserRepository
 }
 ```
 
-Guarda todo en un `ConcurrentDictionary` en memoria. Parecido a Firestore pero sin red ni configuración.
+Guarda todo en un `ConcurrentDictionary` en memoria. Parecido a Firestore pero sin red ni
+configuración.
 
 ### FakeIaService
 
@@ -187,14 +183,12 @@ public Task<ErrorOr<string>> AskAsync(string query, CancellationToken ct)
 
 No hacen nada — solo registran que fueron llamados (para poder hacer asserts).
 
----
+## Tests por módulo
 
-## 📋 Tests por módulo
-
-### 👤 UserEndpointsTests (11 tests)
+### UserEndpointsTests (11 tests)
 
 | Test | Qué valida |
-|------|-----------|
+|---|---|
 | `Register_WithValidData_ShouldReturn201` | Registro válido → 201 Created con id |
 | `Register_WithDuplicateEmail_ShouldReturn409` | Email duplicado → 409 Conflict |
 | `Register_WithInvalidEmail_ShouldReturn400` | Email inválido → 400 Bad Request |
@@ -207,10 +201,10 @@ No hacen nada — solo registran que fueron llamados (para poder hacer asserts).
 | `GetCount_WithoutToken_ShouldReturn401` | Sin token → 401 |
 | `GetCount_WithValidToken_ShouldReturn200` | Con token → 200 con total |
 
-### 💬 CommentEndpointsTests (6 tests)
+### CommentEndpointsTests (6 tests)
 
 | Test | Qué valida |
-|------|-----------|
+|---|---|
 | `PostComment_WithoutToken_ShouldReturn401` | Sin token → 401 |
 | `PostComment_WithTextOnly_ShouldReturn201WithNullImageUrl` | Solo texto → 201, imageUrl null |
 | `PostComment_WithImage_ShouldReturn201WithImageUrl` | Con imagen → 201, imageUrl presente |
@@ -218,35 +212,35 @@ No hacen nada — solo registran que fueron llamados (para poder hacer asserts).
 | `GetAll_ShouldReturnCommentsOrderedByCreatedAtDescending` | Listar → orden descendente |
 | `GetCount_ShouldReturnTotalCount` | Contar → retorna total |
 
-### 📊 VisitEndpointsTests (2 tests)
+### VisitEndpointsTests (2 tests)
 
 | Test | Qué valida |
-|------|-----------|
+|---|---|
 | `Increment_ShouldReturnNewCount` | Incrementar → count + 1 |
 | `GetCount_ShouldReturnCurrentCount` | Consultar → retorna count |
 
-### 📧 EmailEndpointsTests (4 tests)
+### EmailEndpointsTests (4 tests)
 
 | Test | Qué valida |
-|------|-----------|
+|---|---|
 | `Send_WithValidData_ShouldReturn200` | Envío válido → 200 |
 | `Send_WithMissingFields_ShouldReturn400` | Campos faltantes → 400 |
 | `Notify_WithValidEmail_ShouldReturn200` | Notificación válida → 200 |
 | `Notify_WithInvalidEmail_ShouldReturn400` | Email inválido → 400 |
 
-### 🤖 IaEndpointsTests (3 tests)
+### IaEndpointsTests (3 tests)
 
 | Test | Qué valida |
-|------|-----------|
+|---|---|
 | `Answer_WithoutToken_ShouldReturn401` | Sin token → 401 |
 | `Answer_WithValidQuery_ShouldReturn200WithResult` | Con token → 200 con respuesta fake |
 | `Answer_WithEmptyQuery_ShouldReturn400` | Query vacío → 400 |
 
----
+## Smoke Tests — la primera línea de defensa
 
-## 🚨 Smoke Tests — la primera línea de defensa
-
-Los **Smoke Tests** (`Endpoints/SmokeTests.cs`) son pruebas pocas, rápidas y superficiales a propósito: verifican que lo fundamental del API está **correctamente ensamblado**. Si algo de esto falla, no tiene sentido ejecutar el resto de la suite — algo está roto de raíz.
+Los **Smoke Tests** (`Endpoints/SmokeTests.cs`) son pruebas pocas, rápidas y superficiales
+a propósito: verifican que lo fundamental del API está **correctamente ensamblado**. Si algo
+de esto falla, no tiene sentido ejecutar el resto de la suite — algo está roto de raíz.
 
 ```bash
 # Ejecutarlos solos (ideal como primer paso en un pipeline de CI/CD)
@@ -256,12 +250,13 @@ dotnet test --filter Category=Smoke
 dotnet test
 ```
 
-Están marcados con `[Trait("Category", "Smoke")]` a nivel de clase, así que el filtro los selecciona sin tocar el resto de los tests.
+Están marcados con `[Trait("Category", "Smoke")]` a nivel de clase, así que el filtro los
+selecciona sin tocar el resto de los tests.
 
 ### Qué cubren
 
 | Test | Qué valida |
-|------|-----------|
+|---|---|
 | `Health_ShouldReturn200AndConfirmDataLayerResponds` | `GET /health` → la app arrancó **y** la capa de datos responde |
 | `Root_ShouldReturn404` | `GET /` → documenta el comportamiento real (el API no define ruta raíz) |
 | `VisitCount_ShouldRespond200` | Routing anónimo + capa de datos (`GET /api/visit/count`) |
@@ -272,20 +267,27 @@ Están marcados con `[Trait("Category", "Smoke")]` a nivel de clase, así que el
 
 ### Decisiones arquitectónicas
 
-- **`GET /health` no toca Firestore directamente.** Reutiliza `GetUserCountQuery`, que pasa por `IUserRepository`: en Testing responde el `FakeUserRepository`, en producción el `VisitRepository`/`UserRepository` real contra Firestore. Así el smoke test comprueba que la app puede comunicarse con su capa de datos sin introducir dependencias externas. (Si el query falla, `/health` responde 503.)
-- **No se agregó endpoint raíz.** `GET /` no existe en el API y no se añadió solo para que un checklist pasara; el smoke test valida el comportamiento real (404).
-- **Email e Ia nunca se invocan con éxito.** El módulo Email no requiere autenticación, así que el smoke test usa un payload inválido (el validador devuelve 400 antes de llegar al servicio). Para Ia se verifica el 401 sin token: comprueba routing + autenticación sin generar costes de IA.
+- **`GET /health` no toca Firestore directamente.** Reutiliza `GetUserCountQuery`, que pasa
+  por `IUserRepository`: en Testing responde el `FakeUserRepository`, en producción el
+  repositorio real contra Firestore. Así el smoke test comprueba que la app puede
+  comunicarse con su capa de datos sin introducir dependencias externas. (Si el query falla,
+  `/health` responde 503.)
+- **No se agregó endpoint raíz.** `GET /` no existe en el API y no se añadió solo para que un
+  checklist pasara; el smoke test valida el comportamiento real (404).
+- **Email e Ia nunca se invocan con éxito.** El módulo Email no requiere autenticación, así
+  que el smoke test usa un payload inválido (el validador devuelve 400 antes de llegar al
+  servicio). Para Ia se verifica el 401 sin token: comprueba routing + autenticación sin
+  generar costes de IA.
 
 ### Qué NO hacen los Smoke Tests
 
-- ❌ No dependen de Firestore real — usan los Fakes de `CustomWebApplicationFactory`.
-- ❌ No envían correos reales — no ejecutan llamadas exitosas a `/api/email/*`.
-- ❌ No realizan llamadas reales a proveedores de IA — solo comprueban el 401 sin token.
-- ❌ No hacen bypass de seguridad — la autenticación usa el flujo real del API vía `TestAuthHelper` (register → login → token).
+- No dependen de Firestore real — usan los Fakes de `CustomWebApplicationFactory`.
+- No envían correos reales — no ejecutan llamadas exitosas a `/api/email/*`.
+- No realizan llamadas reales a proveedores de IA — solo comprueban el 401 sin token.
+- No hacen bypass de seguridad — la autenticación usa el flujo real del API vía
+  `TestAuthHelper` (register → login → token).
 
----
-
-## 🔍 Anatomía de un test de integración
+## Anatomía de un test de integración
 
 ```csharp
 public class UserEndpointsTests : IClassFixture<CustomWebApplicationFactory>
@@ -324,7 +326,7 @@ public class UserEndpointsTests : IClassFixture<CustomWebApplicationFactory>
 }
 ```
 
-**Flujo completo que ejecuta el test:**
+Flujo completo que ejecuta el test:
 
 ```
 1. POST /api/user/register (JSON)
@@ -343,9 +345,7 @@ public class UserEndpointsTests : IClassFixture<CustomWebApplicationFactory>
 6. Test recibe HttpResponseMessage → verificar status y body
 ```
 
----
-
-## ⚙️ Configuración de Testing
+## Configuración de Testing
 
 ### appsettings.Testing.json
 
@@ -378,13 +378,14 @@ if (!app.Environment.IsEnvironment("Testing"))
 }
 ```
 
-Esto permite ejecutar muchos tests rápidamente sin que el Rate Limiting bloquee las peticiones.
+Esto permite ejecutar muchos tests rápidamente sin que el Rate Limiting bloquee las
+peticiones.
 
----
+## Patrón: Register + Login para tests autenticados
 
-## 🔄 Patrón: Register + Login para tests autenticados
-
-Muchos tests necesitan un token JWT. El helper compartido `TestAuthHelper.RegisterAndLoginAsync` encapsula el patrón registrar un usuario y hacer login (los tests más antiguos tienen su propia copia privada con el mismo comportamiento):
+Muchos tests necesitan un token JWT. El helper compartido `TestAuthHelper.RegisterAndLoginAsync`
+encapsula el patrón registrar un usuario y hacer login (los tests más antiguos tienen su
+propia copia privada con el mismo comportamiento):
 
 ```csharp
 private async Task<string> RegisterAndLoginAsync(string email)
@@ -418,37 +419,42 @@ _client.DefaultRequestHeaders.Authorization =
     new AuthenticationHeaderValue("Bearer", token);
 ```
 
----
+## Unit Tests vs Integration Tests
 
-## 🤔 ¿Unit Tests vs Integration Tests?
+| Aspecto | Unit Tests (Application) | Integration Tests (API) |
+|---|---|---|
+| **Alcance** | 1 función/handler | Flujo HTTP completo |
+| **Velocidad** | Muy rápidos (~ms) | Rápidos (~segundos) |
+| **Dependencias** | Mocked (Moq) | Fakes en memoria |
+| **Qué valida** | Lógica de negocio aislada | Enrutamiento + middleware + auth |
+| **Necesita base de datos** | No | No (usa Fakes) |
+| **Necesita red** | No | No (servidor en memoria) |
+| **Cuándo usar** | Para lógica compleja y edge cases | Para validar que los endpoints responden correctamente |
 
-| Aspecto           | Unit Tests (Application)           | Integration Tests (API)              |
-| ----------------- | ---------------------------------- | ------------------------------------ |
-| **Alcance**       | 1 función/handler                  | Flujo HTTP completo                  |
-| **Velocidad**     | Muy rápidos (~ms)                  | Rápidos (~segundos)                  |
-| **Dependencias**  | Mocked (Moq)                      | Fakes en memoria                     |
-| **Qué valida**    | Lógica de negocio aislada          | Enrutamiento + middleware + auth     |
-| **Necesita base de datos** | No                          | No (usa Fakes)                       |
-| **Necesita red**  | No                                | No (servidor en memoria)             |
-| **Cuándo usar**   | Para lógica compleja y edge cases  | Para validar que los endpoints responden correctamente |
+Usar ambos: los unit tests cubren la lógica profunda, los integration tests cubren que todo
+está conectado correctamente.
 
-**Usar ambos:** los unit tests cubren la lógica profunda, los integration tests cubren que todo está conectado correctamente.
-
----
-
-## ❓ Preguntas frecuentes
+## Preguntas frecuentes
 
 **¿Por qué `IClassFixture<CustomWebApplicationFactory>`?**
-Es un patrón de xUnit. La factory se crea **una vez** para todos los tests de la clase, y se inyecta en el constructor. Cada test recibe un `HttpClient` nuevo, pero los Fakes se reinician (porque son Singleton y la factory se reconstruye).
+Es un patrón de xUnit. La factory se crea **una vez** para todos los tests de la clase, y se
+inyecta en el constructor. Cada test recibe un `HttpClient` nuevo, pero los Fakes se
+reinician (porque son Singleton y la factory se reconstruye).
 
 **¿Los tests comparten datos entre sí?**
-No. Cada `CustomWebApplicationFactory` crea sus propios Fakes en memoria. Los `ConcurrentDictionary` de los repositorios están vacíos al inicio de cada test.
+No. Cada `CustomWebApplicationFactory` crea sus propios Fakes en memoria. Los
+`ConcurrentDictionary` de los repositorios están vacíos al inicio de cada test.
 
 **¿Puedo ejecutar estos tests contra Firestore real?**
-No está diseñado para eso. Si quieres testear con Firestore, configura el entorno de testing con credenciales reales y cambia los Fakes por implementaciones reales. Pero eso haría los tests lentos y frágiles.
+No está diseñado para eso. Si quieres testear con Firestore, configura el entorno de testing
+con credenciales reales y cambia los Fakes por implementaciones reales. Pero eso haría los
+tests lentos y frágiles.
 
 **¿Por qué se desactiva el Rate Limiting en Testing?**
-Porque los tests hacen muchas peticiones rápidas al mismo endpoint. Sin desactivarlo, el Rate Limiting bloquearía las peticiones y los tests fallarían aleatoriamente.
+Porque los tests hacen muchas peticiones rápidas al mismo endpoint. Sin desactivarlo, el
+Rate Limiting bloquearía las peticiones y los tests fallarían aleatoriamente.
 
 **¿Qué pasa si un test falla?**
-xUnit muestra el nombre del test fallido, la excepción, y el stack trace. Los asserts de FluentAssertions muestran mensajes descriptivos como: *"Expected response to be 201 Created, but found 400 Bad Request"*.
+xUnit muestra el nombre del test fallido, la excepción, y el stack trace. Los asserts de
+FluentAssertions muestran mensajes descriptivos como: *"Expected response to be 201 Created,
+but found 400 Bad Request"*.

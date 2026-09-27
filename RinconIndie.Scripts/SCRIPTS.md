@@ -1,175 +1,99 @@
-# 🔧 RinconIndie.Scripts — Guía de ejecución
+# RinconIndie.Scripts — guía de ejecución
 
-Proyecto de consola con utilidades de mantenimiento para la base de datos de Firestore y configuración de seguridad. No es una API — se ejecuta directamente desde la línea de comandos.
+Proyecto de consola con utilidades de mantenimiento para Firestore y configuración de
+seguridad. No es una API, se corre desde línea de comandos.
 
----
+## Requisitos
 
-## ⚙️ Requisitos previos
+1. `firebase-credentials.json` en `RinconIndie.Api/`.
+2. Haber restaurado el proyecto al menos una vez: `dotnet restore`.
 
-1. **Archivo de credenciales de Firebase** en `RinconIndie.Api/firebase-credentials.json`
-2. El proyecto debe haber sido restaurado al menos una vez:
-
-```bash
-dotnet restore
-```
-
----
-
-## 🚀 Cómo ejecutar
-
-La sintaxis general es:
+## Cómo ejecutar
 
 ```bash
 dotnet run --project RinconIndie.Scripts -- <comando> [argumentos]
 ```
 
-> ⚠️ El separador `--` es obligatorio. Sin él, `dotnet run` no pasa los argumentos al script.
+El `--` es obligatorio: sin él, `dotnet run` no pasa los argumentos al script. Si no
+pasas ningún comando, se muestra la ayuda.
 
-Si no se pasa ningún comando, se muestra la ayuda:
+## Comandos
 
-```bash
-dotnet run --project RinconIndie.Scripts
-```
+### `generate-jwt`
 
----
-
-## 📋 Comandos disponibles
-
-### 1. `generate-jwt` — Generar secret para JWT
-
-Genera un string aleatorio de 32 bytes en formato hexadecimal, ideal para usar como `Jwt:Secret` en los user-secrets.
+Genera un string aleatorio de 32 bytes en hex, para usar como `Jwt:Secret`.
 
 ```bash
 dotnet run --project RinconIndie.Scripts -- generate-jwt
 ```
 
-**Salida:**
+No necesita conexión a Firestore, corre de forma aislada. Guarda el resultado con:
 
-```
-JWT_SECRET generado:
-
-a1b2c3d4e5f6...  (64 caracteres hex)
+```bash
+dotnet user-secrets set "Jwt:Secret" "<el-valor-generado>" --project RinconIndie.Api
 ```
 
-> 📌 **No necesita conexión a Firestore** — este comando corre de forma aislada, sin levantar el contenedor de dependencias.
->
-> 📌 Copia el resultado y guárdalo con:
-> ```bash
-> dotnet user-secrets set "Jwt:Secret" "<el-valor-generado>" --project RinconIndie.Api
-> ```
+### `seed`
 
----
-
-### 2. `seed` — Poblar la base de datos
-
-Crea datos de prueba en Firestore: **3 usuarios** con contraseñas hasheadas y **3 comentarios** asociados.
+Crea 3 usuarios (con contraseñas hasheadas) y 3 comentarios asociados.
 
 ```bash
 dotnet run --project RinconIndie.Scripts -- seed
 ```
 
-**Usuarios creados:**
+| Username | Email | Género favorito | Password |
+|---|---|---|---|
+| `marcos92` | marcos.santana92@gmail.com | Roguelike | `clave123` |
+| `diegorivera` | diegorivera.juegos@outlook.com | Indie | `clave456` |
+| `lauramendoza` | laura_mendoza87@hotmail.com | Plataformas | `clave789` |
 
-| Username       | Email                           | Género favorito |
-| -------------- | ------------------------------- | --------------- |
-| `marcos92`     | `marcos.santana92@gmail.com`    | Roguelike       |
-| `diegorivera`  | `diegorivera.juegos@outlook.com`| Indie           |
-| `lauramendoza` | `laura_mendoza87@hotmail.com`   | Plataformas     |
+No valida si los usuarios ya existen — correrlo dos veces duplica los datos. Usa
+`clear-database` antes si quieres empezar de cero.
 
-**Contraseñas de prueba:**
-- `marcos92` → `clave123`
-- `diegorivera` → `clave456`
-- `lauramendoza` → `clave789`
+### `set-visit-count <número>`
 
-**Salida esperada:**
-
-```
-✅ Usuarios creados: marcos.santana92@gmail.com, diegorivera.juegos@outlook.com, laura_mendoza87@hotmail.com
-✅ Comentarios creados correctamente
-```
-
-> ⚠️ **No valida si los usuarios ya existen.** Si ejecutas `seed` dos veces, se duplicarán. Usa `clear-database` antes si quieres empezar de cero.
-
----
-
-### 3. `set-visit-count <número>` — Fijar contador de visitas
-
-Establece el contador global de visitas a un número específico. Si no se pasa número, usa `50` por defecto.
+Fija el contador global de visitas (por defecto 50 si no se pasa número).
 
 ```bash
-# Fijar a 1000
 dotnet run --project RinconIndie.Scripts -- set-visit-count 1000
-
-# Fijar al valor por defecto (50)
-dotnet run --project RinconIndie.Scripts -- set-visit-count
+dotnet run --project RinconIndie.Scripts -- set-visit-count   # usa 50
 ```
 
-**Salida esperada:**
+Sobreescribe el valor actual, no es un incremento.
 
-```
-✅ Contador actualizado a: 1000
-```
+### `clear-database`
 
-> 📌 Sobreescribe el valor actual — no es un incremento, es un reemplazo directo.
-
----
-
-### 4. `clear-database` — Limpiar todas las colecciones
-
-Elimina **todos** los documentos de las colecciones `users`, `comments` y `visits`. Solicita confirmación antes de ejecutar.
+Borra todos los documentos de `users`, `comments` y `visits`. Pide confirmación:
 
 ```bash
 dotnet run --project RinconIndie.Scripts -- clear-database
 ```
 
-**Flujo:**
-
 ```
 ⚠️  Esto va a borrar TODOS los documentos de: users, comments, visits
 ⚠️  Proyecto de Firestore: rincon-indie
-Escribe 'si' para confirmar: 
+Escribe 'si' para confirmar:
 ```
 
-- Escribe `si` → se borran todos los documentos
-- Cualquier otra cosa → se cancela la operación
+Cualquier respuesta distinta de `si` cancela la operación. Es irreversible una vez
+confirmado. Firestore permite máximo 500 operaciones por batch; el script divide
+automáticamente en chunks si hay más documentos que eso.
 
-**Salida esperada (tras confirmar):**
+## Cómo funciona internamente
 
-```
-✅ users: 3 documento(s) eliminado(s)
-✅ comments: 3 documento(s) eliminado(s)
-✅ visits: 1 documento(s) eliminado(s)
-✅ Base de datos limpiada correctamente
-```
+`generate-jwt` corre antes de construir el `Host` — no necesita Firestore ni DI. Los
+demás comandos (`seed`, `set-visit-count`, `clear-database`) levantan un `Host` con el
+mismo sistema de dependencias que la API (`AddInfrastructure`), lo que les da acceso a
+`FirestoreDb`, los repositorios (`IUserRepository`, `ICommentRepository`,
+`IVisitRepository`) y `IPasswordHasher`.
 
-> 📌 **Este proceso es irreversible.** No hay forma de deshacerlo una vez confirmado.
->
-> 📌 Firestore permite máximo 500 operaciones por batch. El script divide automáticamente en chunks si hay más de 500 documentos.
+El `ContentRootPath` se resuelve con
+`Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."))` para que
+`appsettings.json` de Scripts se encuentre correctamente (está marcado como
+`CopyToOutputDirectory: PreserveNewest`).
 
----
-
-## 🏗️ Cómo funciona internamente
-
-### Arquitectura del Program.cs
-
-```
-generate-jwt  ──→  Ejecución directa (sin DI, sin Firestore)
-                      │
-seed           ──→  ┌─ Contenedor DI (Host) ──→ Infrastructure ──→ Firestore
-set-visit      ──→  │
-clear-database ──→  └─
-```
-
-1. **`generate-jwt`** se ejecuta antes de construir el `Host` — no necesita conexión a Firestore ni dependencias.
-
-2. **Los demás comandos** construyen un `Host` con el mismo sistema de dependencias que la API (`AddInfrastructure`), lo que les da acceso a:
-   - `FirestoreDb` (conexión a Firebase)
-   - `IUserRepository`, `ICommentRepository`, `IVisitRepository`
-   - `IPasswordHasher` (BCrypt)
-
-3. **El `ContentRootPath`** se resuelve con `Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."))` para que `appsettings.json` del proyecto Scripts se encuentre correctamente (está en `CopyToOutputDirectory: PreserveNewest`).
-
-### Configuración (appsettings.json)
+`appsettings.json` apunta las credenciales al proyecto `RinconIndie.Api` para no
+duplicarlas:
 
 ```json
 {
@@ -180,35 +104,28 @@ clear-database ──→  └─
 }
 ```
 
-> 📌 Las credenciales de Firebase se apuntan al archivo del proyecto `RinconIndie.Api` — no hay duplicación. Si mueves o renombras `firebase-credentials.json`, también debes actualizar esta ruta.
+Si mueves o renombras `firebase-credentials.json`, hay que actualizar esta ruta.
 
----
-
-## 🔄 Flujo típico de trabajo
+## Flujo típico
 
 ```bash
-# 1. Generar el JWT secret (la primera vez)
 dotnet run --project RinconIndie.Scripts -- generate-jwt
-# → Copiar el resultado y guardarlo con dotnet user-secrets
+# copiar el resultado y guardarlo con user-secrets
 
-# 2. Poblar datos de prueba
 dotnet run --project RinconIndie.Scripts -- seed
 
-# 3. Si quieres resetear todo y empezar de cero
+# resetear todo si hace falta
 dotnet run --project RinconIndie.Scripts -- clear-database
 dotnet run --project RinconIndie.Scripts -- seed
 
-# 4. Ajustar el contador de visitas (opcional)
 dotnet run --project RinconIndie.Scripts -- set-visit-count 100
 ```
 
----
-
-## ⚠️ Errores comunes
+## Errores comunes
 
 | Error | Causa | Solución |
-|-------|-------|----------|
-| `No such file or directory` (credenciales) | Falta `firebase-credentials.json` o ruta mal configurada | Verificar que el archivo existe en `RinconIndie.Api/` y que `appsettings.json` apunta correctamente |
-| `Firebase project ID not found` | Falta `Firebase:ProjectId` en configuración | Verificar el `appsettings.json` del proyecto Scripts |
-| `dotnet run` no ejecuta el script | Falta el separador `--` | Usar: `dotnet run --project RinconIndie.Scripts -- <comando>` |
-| Seed duplica datos | Se ejecutó `seed` más de una vez | Ejecutar `clear-database` antes de `seed` |
+|---|---|---|
+| `No such file or directory` (credenciales) | Falta `firebase-credentials.json` o ruta mal configurada | Verificar que el archivo existe en `RinconIndie.Api/` y que `appsettings.json` apunta bien |
+| `Firebase project ID not found` | Falta `Firebase:ProjectId` en configuración | Verificar `appsettings.json` de Scripts |
+| `dotnet run` no ejecuta el script | Falta el `--` | Usar `dotnet run --project RinconIndie.Scripts -- <comando>` |
+| Seed duplica datos | Se ejecutó `seed` más de una vez | Correr `clear-database` antes de `seed` |
