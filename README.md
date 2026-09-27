@@ -1,194 +1,161 @@
-<div align="center">
+# Rincón Indie — qué es este proyecto
 
-# 🎮 Rincón Indie
+Un blog de videojuegos independientes con comunidad activa: la gente comenta, sube
+capturas de pantalla, y puede preguntarle a una IA especializada en indies qué jugar,
+en vez de limitarse a leer contenido estático.
 
-**Un blog de videojuegos indie con comunidad y una IA que te dice qué jugar.**
+Este repo es además el resultado de migrar el backend original (Node.js/Express/Prisma)
+a C#/.NET, como ejercicio de arquitectura por capas, CQRS y patrones del ecosistema .NET.
 
-*[ 🌐 Ver el sitio en vivo → https://rincon-indie-webapp.netlify.app ]*
+## Alcance
 
-![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-Backend_&_Frontend-239120?logo=csharp&logoColor=white)
-![Blazor](https://img.shields.io/badge/Blazor-WebAssembly-512BD4?logo=blazor&logoColor=white)
-![Firestore](https://img.shields.io/badge/DB-Firebase_Firestore-FFCA28?logo=firebase&logoColor=black)
-![Gemini](https://img.shields.io/badge/AI-Google_Gemini-8E75B2?logo=googlebard&logoColor=white)
-![JWT](https://img.shields.io/badge/Auth-JWT-black?logo=jsonwebtokens&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-![Netlify](https://img.shields.io/badge/Deploy-Netlify-00C7B7?logo=netlify&logoColor=white)
-
-</div>
-
----
-
-> 🕹️ _"Un rincón para celebrar lo creativo, lo diferente y lo hecho con pasión — con una comunidad que participa, no solo lee."_
-
----
-
-## 💡 ¿Qué es Rincón Indie?
-
-Es un **blog centrado en videojuegos independientes**, pero pensado para que la comunidad participe: los usuarios registrados comentan, suben capturas de sus juegos y pueden pedirle recomendaciones a una **IA especializada exclusivamente en videojuegos indie**.
-
-**Ejemplo real de uso:** un usuario inicia sesión, comenta sobre un juego adjuntando una captura de pantalla, y si no sabe qué jugar le pregunta a la IA integrada — _"¿qué juegos indie recomiendas este mes?"_ — que responde enfocada solo en ese nicho.
-
-El proyecto es además un **ejercicio de migración completa**: tanto el backend (Node.js/Express/Prisma) como el frontend (React + Vite) fueron reescritos desde cero a **C#/.NET**, como práctica de arquitectura por capas, CQRS y el ecosistema moderno de .NET.
-
----
-
-## ✨ Funcionalidades
-
-| | Funcionalidad | Detalle |
-|:-:|---|---|
-| 🏠 | **Inicio** | Hero, juegos destacados, categorías, publicaciones recientes y contador de visitas real |
-| 📝 | **Contenido** | Reviews, noticias y guías con buscador y filtro por dificultad |
-| 👤 | **Cuentas** | Registro, login (JWT), perfil editable (nombre, género favorito, fecha de nacimiento) |
-| 💬 | **Comunidad** | Comentarios con imagen opcional (JPG/PNG, máx. 10 MB) |
-| 🤖 | **IA Gaming** | Chat con una IA acotada por diseño al universo indie |
-| ✉️ | **Contacto** | Formulario de contacto por correo + newsletter con correo de bienvenida |
-| 📊 | **Visitas** | Contador global de visitas persistido en la base de datos |
-
----
-
-## 🖥️ Las dos partes del proyecto
-
-```
-Rincón Indie
-├── 🧠 Backend  →  API REST en ASP.NET Core (.NET 10)
-└── 🎨 Frontend →  SPA en Blazor WebAssembly (.NET 10)
-```
-
-| | 🧠 Backend | 🎨 Frontend |
-|---|---|---|
-| **Qué es** | API REST con arquitectura por capas y CQRS | SPA interactiva que corre en el navegador |
-| **Framework** | ASP.NET Core — Minimal APIs | Blazor WebAssembly (standalone) |
-| **Base de datos** | Firebase Firestore (NoSQL) | — (consume la API) |
-| **Auth** | JWT + BCrypt | Token en `localStorage`, `[Authorize]` en rutas |
-| **Despliegue** | Docker (multi-stage) en VM Linux | Netlify + GitHub Actions (CI/CD) |
-| **Origen** | Migrado de Node.js + Express + Prisma | Migrado de React + Vite |
-
-> 🧩 **Un solo lenguaje:** no hay una línea de JavaScript escrita para este proyecto. La lógica es C# en ambos lados y el diseño es HTML + Tailwind CSS.
-
----
-
-## 🏗️ Arquitectura
-
-El backend sigue **Clean Architecture** con separación estricta de responsabilidades y **CQRS** vía MediatR:
-
-```
-                    ┌───────────────────────────┐
-                    │        NAVEGADOR          │
-                    │   Blazor WASM (C#→WASM)   │
-                    └─────────────┬─────────────┘
-                                  │  HTTPS + JWT
-                                  ▼
-┌─────────────────────────────────────────────────────────────┐
-│                     API REST (.NET 10)                      │
-│                                                             │
-│   ┌──────────┐      ┌──────────────┐      ┌─────────────┐   │
-│   │   Api    │─────▶│ Application  │─────▶│   Domain    │   │
-│   │ Minimal  │      │ CQRS + MediatR      │ User·Comment│   │
-│   │ APIs     │      │ + FluentValid. │    │  ·Visit     │   │
-│   └──────────┘      └──────────────┘      └─────────────┘   │
-│        │                     ▲                              │
-│        ▼                     │                              │
-│   ┌───────────────────────────────┐                         │
-│   │        Infrastructure         │                         │
-│   │ Firestore · JWT · Email · IA  │                         │
-│   └───────────────────────────────┘                         │
-└───────┬─────────────────┬────────────────┬──────────────────┘
-        ▼                 ▼                ▼
-   Firebase           Gemini API        SMTP (Gmail)
-   Firestore          (recomendaciones)  (contacto/newsletter)
-```
-
-**Regla de dependencias:** `Api → Application → Domain` · `Infrastructure → Application/Domain`. La capa `Domain` no depende de nada.
-
-**Detalles clave:**
-
-- **ErrorOr** (Result pattern): las reglas de negocio fallan con resultados, no con excepciones.
-- **FluentValidation** en el pipeline: los commands/queries se validan antes de llegar al handler.
-- **Errores estandarizados** con *Problem Details* (RFC 9457).
-- **Rate Limiting** por IP en todos los endpoints sensibles (auth, IA, email, comentarios).
-- **Feature folders**: cada recurso (`Users`, `Comments`, `Visits`, `Emails`, `Ia`) vive en su propio módulo.
-
----
-
-## 🤖 El toque diferencial: IA acotada al nicho
-
-| Método | Endpoint |
-|:------:|----------|
-| POST | `/api/ia/answer` |
-
-El módulo que más se aleja de un CRUD tradicional: consume la **API de Google Gemini** vía `HttpClient` tipado, con un prompt de sistema que restringe las respuestas **exclusivamente a videojuegos indie**. La salida se **sanitiza en el backend** (se eliminan restos de Markdown) y se incluyen defensas contra *prompt injection*, cubiertas por tests.
-
-> A diferencia de un blog estático, parte del contenido de valor **se genera en el momento**, según lo que pregunte cada lector.
-
----
-
-## 🛡️ Seguridad
-
-- 🔑 Contraseñas hasheadas con **BCrypt** — jamás se devuelven en ninguna respuesta.
-- 🪪 **JWT** con claim `userId`: cada usuario solo puede ver/editar su propio perfil (el id sale del token, nunca de un parámetro del cliente).
-- 🔐 Secretos (JWT, Gemini, email, credenciales Firebase) fuera del repositorio: `user-secrets` en desarrollo, entorno/horneado controlado en producción.
-- ⏱️ **Rate limiting** por IP: auth y email 5 req/5 min · IA y comentarios 10 req/1 min · global 100 req/1 min.
-- 📖 Rutas públicas mínimas: solo visitas, contacto y newsletter. El resto exige sesión.
-
----
-
-## 🚀 Estado del despliegue
-
-| Parte | Estado | Dónde |
-|---|:-:|---|
-| 🎨 Frontend | ✅ **En línea** | [rincon-indie-webapp.netlify.app](https://rincon-indie-webapp.netlify.app) — deploy automático con GitHub Actions en cada push a `frontend` |
-| 🧠 Backend | ✅ **En línea** | Docker en VM Linux, expuesto vía túnel de Cloudflare — ver [`DEPLOY_TUNNEL_CLOUDFLARE.md`](DEPLOY_TUNNEL_CLOUDFLARE.md) (la URL es efímera) |
-| 🔗 Conexión | ✅ **Activa** | `ApiBaseUrl` del front apunta al túnel; pendiente a futuro: dominio propio + CORS restringido |
-
----
-
-## 🧪 Calidad
-
-| Proyecto | Cubre |
+| Aspecto | Detalle |
 |---|---|
-| `RinconIndie.Application.Tests` | Handlers y validadores (unit) |
-| `RinconIndie.Infrastructure.Tests` | Servicios externos: Gemini, anti prompt injection, sanitización (unit) |
-| `RinconIndie.Api.IntegrationTests` | Endpoints completos + smoke tests + historias de usuario automatizadas |
-| `RinconIndie.BddTests` | Escenarios Gherkin (Reqnroll) de las historias de usuario |
-| `RinconIndie.PerformanceTests` | Carga NBomber (50 RPS, P95/P99, SLA) |
-| `RinconIndie.Scripts` | Seed de datos, limpieza de DB, generación de JWT secret |
+| Usuarios | Registro, login (JWT), perfil editable |
+| Comentarios | Texto + imagen opcional, asociados a un usuario |
+| IA | Recomendaciones de indies vía Gemini, acotada al dominio |
+| Contador de visitas | Contador global simple (single-row) |
+| Email | Formulario de contacto + correo de bienvenida al suscribirse |
 
----
+## Backend: qué construye este repositorio
 
-## 📚 Documentación
+Es solo la API REST, sin frontend.
 
-| Documento | Dónde vive | Qué contiene |
+| Capa | Tecnología |
+|---|---|
+| Runtime / Framework | .NET 10 — ASP.NET Core Minimal APIs |
+| Mediador (CQRS) | MediatR |
+| Validación | FluentValidation (pipeline behavior) |
+| Manejo de errores | ErrorOr (Result pattern, sin excepciones para reglas de negocio) |
+| Base de datos | Firebase Firestore |
+| Cliente de datos | `Google.Cloud.Firestore` (SDK oficial, sin ORM) |
+| Autenticación | JWT (`Microsoft.AspNetCore.Authentication.JwtBearer`) |
+| Hashing de password | BCrypt.Net-Next |
+| Email | MailKit (SMTP) |
+| IA | Google Gemini, vía `HttpClient` tipado |
+| Documentación de API | OpenAPI (`Microsoft.AspNetCore.OpenApi`) |
+| Rate Limiting | `System.Threading.RateLimiting`, Fixed Window por IP |
+
+### Arquitectura
+
+Clean Architecture con separación estricta de responsabilidades:
+
+```
+RinconIndie.Domain/          →  Entidades con estado encapsulado (Visit, User, Comment)
+RinconIndie.Application/     →  Commands/Queries (CQRS) + Handlers + Validadores + interfaces
+RinconIndie.Infrastructure/  →  Firestore, repositorios concretos, JWT, Email, IA, storage
+RinconIndie.Api/             →  Minimal APIs (un IEndpointModule por recurso) + Program.cs
+```
+
+Regla de dependencia: `Api → Application → Domain`, `Infrastructure → Application/Domain`.
+`Domain` no depende de ninguna otra capa.
+
+Sin ORM ni migraciones: Firestore no tiene esquema fijo, las colecciones (`users`,
+`comments`, `visits`) se crean solas al guardar el primer documento. Los repositorios
+leen y escriben campos a mano (sin mapeo automático) para no romper el encapsulamiento
+de las entidades (`private set`).
+
+Cada recurso (`Visits`, `Users`, `Comments`, `Emails`, `Ia`) vive en su propia carpeta
+dentro de `Application`, siguiendo feature folders.
+
+## Modelo de dominio
+
+| Entidad | Qué es |
+|---|---|
+| User | Se registra, hace login (JWT), tiene perfil editable (nombre, género favorito, fecha de nacimiento). `Id` es un string alfanumérico generado por Firestore. |
+| Comment | Texto + imagen opcional, referencia a un User por `UserId` (string) — no es una FK real, se resuelve a mano en el repositorio. |
+| Visit | Contador global en un único documento fijo (`"counter"`) dentro de la colección `visits`. |
+
+No hay colecciones para "Email" ni "Ia" — son servicios sin persistencia: Email manda
+correos por SMTP sin guardar registro, Ia consulta a Gemini sin guardar historial.
+
+Tampoco hay relaciones reales entre colecciones: a diferencia de SQL, Firestore no valida
+que `Comment.UserId` apunte a un User existente, ni impide borrar un User con comentarios.
+Esas garantías, si hacen falta, se implementan a mano en los Handlers.
+
+## Reglas de negocio importantes
+
+- **Email único**: se verifica explícitamente en `RegisterUserCommandHandler` (consulta
+  previa por email) antes de crear el usuario. A diferencia de SQL, Firestore no tiene un
+  índice `UNIQUE` como red de seguridad adicional — esta verificación de aplicación es la
+  única garantía.
+- **El contador de visitas** vive en un solo documento con ID fijo (`"counter"`); el
+  repositorio lo crea la primera vez que se necesita (`GetOrCreateAsync`).
+- **Las contraseñas nunca se devuelven**: el hash (`PasswordHash`) es una propiedad de
+  `User`, pero ningún DTO de respuesta lo incluye.
+- **La IA está acotada por prompt de sistema**: Gemini recibe instrucciones explícitas de
+  responder solo sobre videojuegos indie, y la respuesta se sanitiza en el backend (se
+  eliminan restos de Markdown) antes de devolverla al cliente.
+
+## El endpoint diferencial
+
+`POST /api/ia/answer` recibe una pregunta libre y devuelve una recomendación generada por
+IA, acotada al dominio de videojuegos indie — a diferencia de un blog estático, parte del
+contenido de valor se genera dinámicamente según lo que pregunte cada lector.
+
+Es el módulo que más se aleja de un CRUD tradicional: usa `HttpClient` tipado para
+consumir una API externa, maneja errores de red/formato con `ErrorOr`, y aplica una capa
+de sanitización de salida en Infrastructure.
+
+## Seguridad
+
+- Contraseñas hasheadas con `BCrypt.Net-Next`, nunca se devuelven en ninguna respuesta.
+- JWT (`Authorization: Bearer <token>`), claim `userId` en el payload.
+- `Visit` y `Email` son de acceso público; `User`, `Comment` e `Ia` requieren autenticación.
+- Cada usuario solo puede ver/editar su propio perfil — el `userId` sale del token, no de
+  un parámetro editable por el cliente.
+- Secretos (JWT secret, credenciales de email, API key de Gemini) gestionados con
+  `dotnet user-secrets` en desarrollo, nunca en texto plano en `appsettings.json` ni en
+  el repositorio.
+- Rate Limiting (Fixed Window por IP):
+  - Auth (register/login): 5 req / 5 min
+  - IA: 10 req / 1 min
+  - Email: 5 req / 5 min
+  - Comments: 10 req / 1 min
+  - Global: 100 req / 1 min
+
+## Proyectos de test y utilidades
+
+| Proyecto | Propósito | Documentación |
 |---|---|---|
-| **Índice de pruebas** | [`TESTING.md`](TESTING.md) | Mapa de los 7 niveles de prueba: qué valida cada uno, comandos y links |
-| **API — endpoints** | [`RinconIndie.Api/README.md`](RinconIndie.Api/README.md) | Todos los endpoints, request/response de ejemplo, códigos de error |
-| **Frontend** | [`README.md` (rama `frontend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/frontend/README.md) | Instalación, rutas, sesión, estructura y solución de problemas |
-| **Despliegue backend (Docker)** | [`DEPLOY_DOCKER.md`](DEPLOY_DOCKER.md) | Guía completa de Docker en VM Linux |
-| **Despliegue backend (túnel)** | [`DEPLOY_TUNNEL_CLOUDFLARE.md`](DEPLOY_TUNNEL_CLOUDFLARE.md) | Cómo está expuesta la API hoy (quick tunnel, URL efímera) |
-| **Despliegue frontend** | [`DEPLOY_FRONTEND_NETLIFY.md` (rama `frontend`)](https://github.com/ADBravo/Rincon_Indie_csharp/blob/frontend/DEPLOY_FRONTEND_NETLIFY.md) | Evidencia del proceso: opciones evaluadas, intentos y lecciones |
-| **Tests detallados** | [`TESTING_APPLICATION.md`](RinconIndie.Application.Tests/TESTING_APPLICATION.md) · [`TESTING_INFRASTRUCTURE.md`](RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md) · [`TESTING_API_INTEGRACION.md`](RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md) · [`ACCEPTANCE_TESTS.md`](RinconIndie.Api.IntegrationTests/ACCEPTANCE_TESTS.md) | Cómo correr y qué valida cada suite |
-| **Pruebas exploratorias** | [`TESTING_EXPLORATORIO.md`](TESTING_EXPLORATORIO.md) | Bitácora SBTM: charters, hallazgos, acciones correctivas |
-| **Desviaciones** | [`DESVIACIONES_ESTANDAR.md`](DESVIACIONES_ESTANDAR.md) | Justificación técnica de desviaciones del estándar de entrega |
-| **Scripts** | [`SCRIPTS.md`](RinconIndie.Scripts/SCRIPTS.md) | Seed, clear-database, JWT secret, contador de visitas |
+| `RinconIndie.Api.IntegrationTests` | Smoke, Acceptance y tests de integración del API | [TESTING_API_INTEGRACION.md](RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md) · [ACCEPTANCE_TESTS.md](RinconIndie.Api.IntegrationTests/ACCEPTANCE_TESTS.md) |
+| `RinconIndie.Application.Tests` | Tests unitarios de Application (handlers, validadores) | [TESTING_APPLICATION.md](RinconIndie.Application.Tests/TESTING_APPLICATION.md) |
+| `RinconIndie.Infrastructure.Tests` | Tests unitarios de Infrastructure (servicios externos) | [TESTING_INFRASTRUCTURE.md](RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md) |
+| `RinconIndie.Scripts` | Scripts de consola: seed, limpieza, JWT secret, visitas | [SCRIPTS.md](RinconIndie.Scripts/SCRIPTS.md) |
 
-> 📎 Históricamente el repo usaba las ramas `backend` y `frontend` (una por cada parte del proyecto); ambas siguen existiendo, pero `main` ya contiene el backend completo.
+## Estructura completa del repositorio
 
----
+```
+RinconIndie.slnx                         →  Solution file (unificado)
+RinconIndie.Domain/                      →  Entidades (Visit, User, Comment)
+RinconIndie.Application/                 →  Commands/Queries + Handlers + Validators + Interfaces
+RinconIndie.Infrastructure/              →  Firestore, JWT, Email, IA, Storage, BCrypt
+RinconIndie.Api/                         →  Minimal APIs + Program.cs + OpenAPI
+RinconIndie.Api.IntegrationTests/        →  Tests (Smoke, Acceptance, integración)
+RinconIndie.Application.Tests/           →  Tests unitarios de Application
+RinconIndie.Infrastructure.Tests/        →  Tests unitarios de Infrastructure
+RinconIndie.BddTests/                    →  Escenarios Gherkin (Reqnroll)
+RinconIndie.PerformanceTests/            →  Pruebas de carga (NBomber)
+RinconIndie.Scripts/                     →  Scripts de consola (seed, clear, etc.)
+TESTING.md                               →  Mapa de todos los niveles de prueba
+```
 
-## 🎓 Por qué existe este proyecto
+## Documentación del proyecto
 
-Más allá del producto, es un **portafolio de aprendizaje** con decisiones técnicas concretas:
-
-- 🔄 **Migración total a un solo lenguaje**: de Node.js/Express/Prisma → ASP.NET Core, y de React + Vite → Blazor WASM, preservando el diseño y las funcionalidades.
-- 🏛️ **Arquitectura por capas con CQRS**: separación Domain / Application / Infrastructure / Api, mediador, validación en pipeline y Result pattern.
-- 🗄️ **NoSQL sin ORM**: Firestore con repositorios que mapean documentos a mano, respetando el encapsulamiento de las entidades — y lidiando con lo que NoSQL no da gratis (unicidad de email, integridad referencial).
-- 🤖 **Integración de IA con criterio**: cliente tipado, sanitización de salida, anti prompt injection y rate limiting.
-- 🚀 **DevOps de punta a punta**: CI/CD con GitHub Actions, Docker multi-stage, evaluación honesta de hosts (Azure SWA, GitHub Pages, Netlify) documentando por qué se descartó cada uno.
-
----
-
-<div align="center">
-
-**Rincón Indie** · hecho con C#, .NET 10 y cariño por los juegos indie 🕹️
-
-</div>
+| Documento | Ubicación | Contenido |
+|---|---|---|
+| Índice de pruebas | `TESTING.md` | Mapa de todos los niveles de prueba: qué valida cada uno, comandos y links |
+| Despliegue | `DEPLOY_DOCKER.md` | Despliegue en VM Linux con Docker (secrets horneados, HTTPS, operación) |
+| Túnel Cloudflare | `DEPLOY_TUNNEL_CLOUDFLARE.md` | Cómo está expuesta la API hoy (quick tunnel) y su rotación de URL |
+| API | `RinconIndie.Api/README.md` | Endpoints, cómo correr el proyecto, códigos de error |
+| Scripts | `RinconIndie.Scripts/SCRIPTS.md` | Cómo ejecutar seed, clear, JWT, visitas |
+| Tests Application | `RinconIndie.Application.Tests/TESTING_APPLICATION.md` | Unit tests de Application |
+| Tests Infrastructure | `RinconIndie.Infrastructure.Tests/TESTING_INFRASTRUCTURE.md` | Unit tests de Infrastructure (Gemini, anti prompt injection) |
+| Tests API | `RinconIndie.Api.IntegrationTests/TESTING_API_INTEGRACION.md` | Integración + Smoke Tests |
+| Tests Acceptance | `RinconIndie.Api.IntegrationTests/ACCEPTANCE_TESTS.md` | Historias de usuario automatizadas |
+| Tests BDD | [TESTING.md · BDD](TESTING.md#bdd--reqnroll-gherkin-en-español) | Escenarios Gherkin (Reqnroll) en `RinconIndie.BddTests/`, reporte HTML |
+| Tests Performance | [TESTING.md · Performance](TESTING.md#performance--nbomber) | Pruebas de carga NBomber en `RinconIndie.PerformanceTests/` (50 RPS, P95/P99, SLA) |
+| Pruebas Exploratorias | `TESTING_EXPLORATORIO.md` | Bitácora SBTM: charters, hallazgos, acciones correctivas |
+| Desviaciones | `DESVIACIONES_ESTANDAR.md` | Justificación técnica de desviaciones del estándar de entrega |
+| Despliegue Docker | `DEPLOY_DOCKER.md` | Guía de despliegue en VM Linux con Docker |
+| Túnel Cloudflare | `DEPLOY_TUNNEL_CLOUDFLARE.md` | Exposición actual de la API (quick tunnel, URL efímera) |
